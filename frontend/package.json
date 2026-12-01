@@ -33,7 +33,7 @@
     "react-dom": "19.2.8",
     "react-hook-form": "7.84.0",
     "react-loading-skeleton": "^3.5.0",
-    "react-router": "8.3.0",
+    "react-router": "8.5.1",
     "react-intl": "10.1.23",
     "zod": "4.6.7",
     "@tinymce/tinymce-react": "6.3.0",
