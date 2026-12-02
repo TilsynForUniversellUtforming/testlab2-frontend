@@ -221,7 +221,7 @@ const LoeysingTestContent = memo(
                           >
                             Legg til flere testelementer
                           </Button>
-                          <Button onClick={onClickSave}>Lagre og lukk</Button>
+                          <Button onClick={onClickSave}>Lukk</Button>
                         </div>
                       </div>
                     </div>
