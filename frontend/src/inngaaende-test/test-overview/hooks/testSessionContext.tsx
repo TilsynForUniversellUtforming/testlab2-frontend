@@ -62,8 +62,6 @@ export interface TestSessionProviderProps {
   testResultatForLoeysing: ResultatManuellKontroll[];
   sideutvalForLoeysing: Sideutval[];
   testreglarForLoeysing: Testregel[];
-  testKeys: string[];
-
   // Callbacks
   raiseAlert: (severity: Severity, title: string, message: string) => void;
 
@@ -83,7 +81,6 @@ export const TestSessionProvider: React.FC<TestSessionProviderProps> = ({
   testResultatForLoeysing,
   sideutvalForLoeysing,
   testreglarForLoeysing,
-  testKeys,
   raiseAlert,
   children,
 }) => {

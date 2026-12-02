@@ -49,7 +49,6 @@ const TestOverviewLoeysing = () => {
       testResultatForLoeysing={testResultatForLoeysing}
       sideutvalForLoeysing={sideutvalForLoeysing}
       testreglarForLoeysing={testreglarForLoeysing}
-      testKeys={testKeys}
       raiseAlert={raiseAlert}
     >
       <TestOverviewLoeysingSContent

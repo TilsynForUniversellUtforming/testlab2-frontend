@@ -34,6 +34,17 @@ export type ResultatManuellKontroll = {
   sistLagra: string;
 } & CreateTestResultat;
 
+export type ResultatManuellKontrollViewElement = {
+  id:number;
+  sistLagra: string;
+  testregelKey: string;
+  side:string;
+  element:TestElement;
+  kommentar?: string;
+  ekstraSjekk?: boolean;
+  testart?:string;
+}
+
 export type TestElement = {
   elementOmtale?: string;
   elementOmtaleHtml?: string;
