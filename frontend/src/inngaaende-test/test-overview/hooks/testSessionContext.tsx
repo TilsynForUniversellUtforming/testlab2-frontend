@@ -26,6 +26,7 @@ export interface TestSessionContextType {
   pageType: PageType;
   pageTypeList: PageType[];
   onChangeSideutval: (sideId: number) => void;
+  testreglar: Testregel[];
 
   // Test State
   activeTest: ActiveTest | undefined;
@@ -127,6 +128,7 @@ export const TestSessionProvider: React.FC<TestSessionProviderProps> = ({
       pageType,
       pageTypeList,
       onChangeSideutval,
+      testreglar: testreglarForLoeysing,
 
       // Test State
       activeTest,
@@ -152,6 +154,7 @@ export const TestSessionProvider: React.FC<TestSessionProviderProps> = ({
       testStatusMap,
       processData,
       raiseAlert,
+      testreglarForLoeysing,
     ]
   );
 

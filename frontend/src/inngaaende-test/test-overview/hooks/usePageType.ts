@@ -42,7 +42,7 @@ function getPageTypeList(
   sideutvalList: Sideutval[],
   sideutvalType: SideutvalType[]
 ): PageType[] {
-  return sideutvalList.reduce((acc: PageType[], su) => {
+  return sideutvalList.reduce((acc: PageType[], su, currentIndex) => {
     let label: string;
     if (su.egendefinertType && su.egendefinertType.length > 0) {
       label = `Egendefinert: ${su.egendefinertType}`;
@@ -54,7 +54,7 @@ function getPageTypeList(
       ).length;
       label = typeCount > 0 ? `${type} ${typeCount + 1}` : type;
     }
-    acc.push({ sideId: su.id, pageType: label, url: su.url });
+    acc.push({ sideId: su.id, pageType: label, url: su.url, sideNr: currentIndex + 1 });
     return acc;
   }, []);
 }

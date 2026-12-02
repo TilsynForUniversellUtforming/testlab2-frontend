@@ -32,6 +32,7 @@ export type ResultatManuellKontroll = {
   svar: Svar[];
   status: ResultatStatus;
   sistLagra: string;
+  brukar?: Brukar;
 } & CreateTestResultat;
 
 export type ResultatManuellKontrollViewElement = {
@@ -39,10 +40,15 @@ export type ResultatManuellKontrollViewElement = {
   sistLagra: string;
   testregelKey: string;
   side:string;
-  element:TestElement;
+  element?:TestElement;
   kommentar?: string;
   ekstraSjekk?: boolean;
-  testart?:string;
+  brukar?: string;
+}
+
+export type Brukar = {
+  brukarnamn: string;
+  namn: string;
 }
 
 export type TestElement = {

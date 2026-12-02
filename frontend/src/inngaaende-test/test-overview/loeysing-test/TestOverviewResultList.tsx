@@ -1,26 +1,29 @@
-import { ResultatManuellKontroll } from '@test/api/types';
-import { useTestSession } from '@test/test-overview/hooks/testSessionContext';
-import { Table } from '@digdir/designsystemet-react';
 import {
-  ColumnDef,
-  createColumnHelper,
-  VisibilityState,
-} from '@tanstack/react-table';
-import { ResultatOversiktLoeysing } from '@resultat/types';
-import { resultTable } from '@resultat/tableoptions';
+  ResultatManuellKontroll,
+  ResultatManuellKontrollViewElement,
+} from '@test/api/types';
+import { useTestSession } from '@test/test-overview/hooks/testSessionContext';
+import { ColumnDef, createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
 import TestlabTable from '@common/table/TestlabTable';
 import styles from './testform-results.module.scss';
+import { PageType } from '@test/types';
 
 
-const TestOverviewResultList = () => {
-  const { testResults } = useTestSession();
+const TestOverviewResultList = (resultat: ResultatManuellKontroll[]) => {
+  const { testResults, testreglar,pageTypeList } = useTestSession();
+
+  const testregelMap = new Map(testreglar.map(testregel => [testregel.id, testregel.testregelId]));
+  const pageTypeMap = new Map(pageTypeList.map(pageType => [pageType.sideId, pageType]));
+
+  const resultElements = mapResultatToTableElement(testResults, testregelMap, pageTypeMap);
+
 
 
   return (
     <div className={styles.testFormResults}>
       <TestlabTable
-        data={testResults}
+        data={resultElements}
         defaultColumns={getResultColumns()}
         hasHeader={false}
       ></TestlabTable>
@@ -32,14 +35,14 @@ const TestOverviewResultList = () => {
 const columnHelper = createColumnHelper<ResultatManuellKontroll>();
 
 
-export const getResultColumns = (): Array<ColumnDef<ResultatManuellKontroll>> => [
+export const getResultColumns = (): Array<ColumnDef<ResultatManuellKontrollViewElement>> => [
   {
-    id: 'nr',
+    accessorFn: (row) => row.testregelKey,
     header: 'NR',
-    cell: (info) => `${info.row.original.testregelId} ${info.row.index + 1}`,
+    cell: (info) => info.getValue(),
   },
   {
-    accessorKey: 'sideutvalId',
+    accessorKey: 'side',
     header: 'Side',
     cell: (info) => info.getValue(),
   },
@@ -49,8 +52,18 @@ export const getResultColumns = (): Array<ColumnDef<ResultatManuellKontroll>> =>
     cell: (info) => info.getValue(),
   },
   {
-    accessorKey: 'element.elementResultat',
+    accessorKey: 'element.elementUtfall',
     header: 'Utfall',
+    cell: (info) => info.getValue() || '-',
+  },
+  {
+    accessorKey: 'element.elementResultat',
+    header: 'Resultat',
+    cell: (info) => info.getValue() || '-',
+  },
+  {
+    accessorKey: 'brukar',
+    header: 'Testet av',
     cell: (info) => info.getValue() || '-',
   },
   {
@@ -74,4 +87,30 @@ interface TestOverviewResultListProps {
   testresultList: ResultatManuellKontroll[];
 }
 
+
+function mapResultatToTableElement(
+  resultat: ResultatManuellKontroll[],
+  testregelMap: Map<number, string>,
+  pageTypeMap: Map<number, PageType>
+): ResultatManuellKontrollViewElement[] {
+  return resultat.map((r, index) => ({
+    id: r.id,
+    sistLagra: r.sistLagra,
+    testregelKey:
+      testregelMap.get(r.testregelId) + '-' + (index+1) ||
+      r.testregelId.toString() + '-' + (index+1),
+    side: pageLabel(pageTypeMap.get(r.sideutvalId)),
+    element: r.element,
+    kommentar: r.kommentar,
+    ekstraSjekk: r.ekstraSjekk,
+    brukar: r.brukar?.namn,
+  }));
+}
+
+function pageLabel(pageType: PageType | undefined): string {
+  if (!pageType) {
+    return '';
+  }
+  return `Side ${pageType.sideNr} : (${pageType.pageType})`;
+}
 export default TestOverviewResultList;
