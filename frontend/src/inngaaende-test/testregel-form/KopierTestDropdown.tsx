@@ -36,14 +36,14 @@ const KopierSvarDropdown = ({
         <Dropdown data-size="sm" id={'kopierTestDropdown'}>
           <Dropdown.List>
             {items.map(({ skjemaMedSvar, resultatId, elementOmtale }, i) => {
-              if (i === index || !elementOmtale) return null;
+              if (i === index ) return null;
 
               return (
                 <Dropdown.Item
                   key={resultatId}
                   onClick={() => kopierSvar(skjemaMedSvar, index)}
                 >
-                  {elementOmtale}
+                  {elementOmtale || `Testelement ${i + 1}`}
                 </Dropdown.Item>
               );
             })}

@@ -147,7 +147,6 @@ export const useTestResultatActions = (): UseTestResultatActionsResult => {
       } = testResultUpdate;
       const activeTestResult = activeTest?.testResultList.find((tr) => tr.id === resultatId);
 
-
       if (activeTest && activeTestResult) {
 
             const testResult: ResultatManuellKontroll = {
@@ -184,12 +183,6 @@ export const useTestResultatActions = (): UseTestResultatActionsResult => {
               'Kunne ikkje lagre',
               activeTest.testregel
             );
-      } else {
-        raiseAlert(
-          'danger',
-          'Kunne ikkje lagre',
-          'Ugyldig oppdatering av testresultat. Kunne ikkje oppdatering utan akiv test'
-        );
       }
     },
     [activeTest, withAggregert, raiseAlert]
@@ -255,8 +248,13 @@ export const useTestResultatActions = (): UseTestResultatActionsResult => {
       try {
         const alleResultater = await deleteTestResultat(resultat);
         processData(alleResultater, sideId, activeTest.testregel);
-      } catch {
-        raiseAlert('danger', 'Kunne ikkje slette test', 'Sletting av test for testregel feila');
+      } catch(error:unknown) {
+        if(error instanceof Error) {
+          raiseAlert('danger', 'Kunne ikkje slette test', 'Sletting av test for testregel feila' + error.message);
+        }
+        else {
+          raiseAlert('danger', 'Kunne ikkje slette test', 'Sletting av test for testregel feila' + error);
+        }
       }
     },
     [testResults, sideId, processData, raiseAlert]

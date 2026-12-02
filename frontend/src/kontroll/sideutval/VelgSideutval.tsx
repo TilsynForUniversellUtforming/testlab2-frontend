@@ -61,7 +61,7 @@ const VelgSideutval = () => {
 
   const [selectedLoeysing, setSelectedLoeysing] = useState<
     Loeysing | undefined
-  >(loeysingList.find((l) => !finished.includes(l)));
+  >(loeysingList[0]);
 
   const formMethods = useForm<SideutvalForm>({
     defaultValues: {
@@ -194,21 +194,18 @@ const VelgSideutval = () => {
         </Heading>
         <Paragraph>Vel hvilke sider du vil ha med inn i testen</Paragraph>
       </div>
-      <div className={classes.automatiskEllerManuelt}>
-        <ButtonSideutvalManuellKontroll isForenkla={isForenkla} />
-        <ButtonSideutvalAutomatiskTest isForenkla={isForenkla} />
-      </div>
       <ConditionalComponentContainer
         condition={!isForenkla}
         conditionalComponent={
           <>
+            {loeysingList.length > 1 && (
             <LoeysingFilter
               heading={kontroll.tittel}
               loeysingList={loeysingList}
               finished={finished}
               onChangeLoeysing={handleChangeLoeysing}
               selectedLoeysing={selectedLoeysing}
-            />
+            />)}
             {formErrors.length > 0 && (
               <SideutvalErrorSummary
                 formErrors={formErrors}
