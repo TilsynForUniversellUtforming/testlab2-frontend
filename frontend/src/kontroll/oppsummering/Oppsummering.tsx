@@ -163,7 +163,7 @@ export function Oppsummering() {
 
       <div className={classes.loesninger}>
         <Heading level={2} data-size="lg">
-          Velg hvilken løsning du vil starte kontrollen for
+          Start kontrollen
         </Heading>
         <div className={classes.tags}>
           <Tag data-color={kontroll.utval==undefined?"danger":"info"}>{viewUtvalNamn(kontroll.utval)}</Tag>
