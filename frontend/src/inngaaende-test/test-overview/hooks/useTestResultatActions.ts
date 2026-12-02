@@ -147,6 +147,10 @@ export const useTestResultatActions = (): UseTestResultatActionsResult => {
       } = testResultUpdate;
       const activeTestResult = activeTest?.testResultList.find((tr) => tr.id === resultatId);
 
+      console.log('activeTestResult', activeTestResult);
+      console.log('activeTest', activeTest);
+      console.log('resultatId', resultatId);
+
 
       if (activeTest && activeTestResult) {
 
@@ -184,12 +188,6 @@ export const useTestResultatActions = (): UseTestResultatActionsResult => {
               'Kunne ikkje lagre',
               activeTest.testregel
             );
-      } else {
-        raiseAlert(
-          'danger',
-          'Kunne ikkje lagre',
-          'Ugyldig oppdatering av testresultat. Kunne ikkje oppdatering utan akiv test'
-        );
       }
     },
     [activeTest, withAggregert, raiseAlert]
