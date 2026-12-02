@@ -147,11 +147,6 @@ export const useTestResultatActions = (): UseTestResultatActionsResult => {
       } = testResultUpdate;
       const activeTestResult = activeTest?.testResultList.find((tr) => tr.id === resultatId);
 
-      console.log('activeTestResult', activeTestResult);
-      console.log('activeTest', activeTest);
-      console.log('resultatId', resultatId);
-
-
       if (activeTest && activeTestResult) {
 
             const testResult: ResultatManuellKontroll = {
