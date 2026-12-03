@@ -16,6 +16,7 @@ interface Props {
   progressionPercent: number;
   testregelList: TestregelOverviewElement[];
   showHelpText: boolean;
+  onToggleHelpText?: () => void;
 }
 
 const chunkArray = <T extends object>(array: T[], size: number) => {
@@ -38,9 +39,13 @@ function alleHarUtfall(resultater: ResultatManuellKontroll[]) {
 }
 
 const LoeysingTestContent = memo(
-  ({ progressionPercent, testregelList, showHelpText }: Props) => {
+  ({
+     testregelList,
+    showHelpText,
+    onToggleHelpText,
+  }: Props) => {
     const { testgrunnlagId, loeysingId } = useParams();
-    const [itemsPerRow, setItemsPerRow] = useState(calculateItemsPerRow);
+    const [, setItemsPerRow] = useState(calculateItemsPerRow);
     const alertRef = useRef<HTMLDialogElement>(null);
     const [loading, setLoading] = useState(false);
 
@@ -128,6 +133,7 @@ const LoeysingTestContent = memo(
               isForenkla={isForenkla}
               isAutomatisk={isAutomatisk}
               showHelpText={showHelpText}
+              onToggleHelpText={onToggleHelpText}
               loading={loading}
               onResultat={handleUpdateResult}
               onSlettTestelement={handleSlettTestelement}

@@ -15,16 +15,23 @@
   background: var(--ds-color-brand1-surface-active);
 }
 
+.test-form {
+
+}
+
 .testFormDescription,
 .testFormInstruction {
   border-radius: 10px;
   padding: 1.5rem;
+  font-size: var(--ds-body-sm-font-size);
+  background-color: var(--ds-color-brand3-border-subtle);
 }
 
 .testFormContent {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  font-size: var(--ds-body-sm-font-size);
 }
 
 .testFormEntry {

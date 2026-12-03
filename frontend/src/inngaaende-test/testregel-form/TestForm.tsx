@@ -31,9 +31,8 @@ interface Props {
   slettTestelement: (resultatId: number) => void;
   isLoading: boolean;
   isDemoApp?: boolean;
+  onToggleHelpText?: (() => void) | undefined;
 }
-
-
 
 const TestForm = ({
   testregel,
@@ -43,11 +42,8 @@ const TestForm = ({
   slettTestelement,
   isLoading,
   isDemoApp,
+  onToggleHelpText,
 }: Props) => {
-
-
-
-
   const [skjemaerMedSvar, setSkjemaerMedSvar] = useState<SkjemaMedSvar[]>(
     initSkjemaMedSvar(resultater, testregel)
   );
@@ -70,58 +66,64 @@ const TestForm = ({
     [resultater]
   );
 
-  const onAnswer = useCallback((nyeSvar: Svar[], index: number) => {
-    if (nyeSvar.length === 0) {
-      return;
-    }
-
-    setSkjemaerMedSvar((prevState) => {
-      const current = prevState[index];
-      if (!current) {
-        return prevState;
+  const onAnswer = useCallback(
+    (nyeSvar: Svar[], index: number) => {
+      if (nyeSvar.length === 0) {
+        return;
       }
 
-      const oppdaterteSvar = getOppdaterteSvar(
-        current.svar,
-        nyeSvar,
-        testregelSchema.steg
-      );
-      const oppdatertSkjemaModell = evaluateTestregel(
-        testregelSchema,
-        oppdaterteSvar
-      );
-      const newState = [...prevState];
-      newState[index] = {
-        ...current,
-        skjema: oppdatertSkjemaModell,
-        svar: oppdaterteSvar,
-      };
-      return newState;
-    });
-  }, [testregelSchema]);
+      setSkjemaerMedSvar((prevState) => {
+        const current = prevState[index];
+        if (!current) {
+          return prevState;
+        }
+
+        const oppdaterteSvar = getOppdaterteSvar(
+          current.svar,
+          nyeSvar,
+          testregelSchema.steg
+        );
+        const oppdatertSkjemaModell = evaluateTestregel(
+          testregelSchema,
+          oppdaterteSvar
+        );
+        const newState = [...prevState];
+        newState[index] = {
+          ...current,
+          skjema: oppdatertSkjemaModell,
+          svar: oppdaterteSvar,
+        };
+        return newState;
+      });
+    },
+    [testregelSchema]
+  );
 
   useEffect(() => {
     setSkjemaerMedSvar(initSkjemaMedSvar(resultater, testregel));
     setDetaljerMap(toTestresultatDetaljerMap(resultater));
   }, [testregel, resultater]);
 
-  const onResultatUpdate = useCallback((
-    resultatId: number,
-    svar: Svar[],
-    resultat: TestregelResultat | undefined,
-    kommentar?: string
-  ) => {
-    const elementOmtale = findElementOmtale(testregel, svar);
+  const onResultatUpdate = useCallback(
+    (
+      resultatId: number,
+      svar: Svar[],
+      resultat: TestregelResultat | undefined,
+      kommentar?: string
+    ) => {
+      const elementOmtale = findElementOmtale(testregel, svar);
 
-    onResultat({
-      resultatId,
-      alleSvar: svar,
-      resultat,
-      elementOmtale,
-      elementOmtaleHtml: elementOmtale,
-      kommentar,
-    });
-  }, [onResultat, testregel]);
+      onResultat({
+        resultatId,
+        alleSvar: svar,
+        resultat,
+        elementOmtale,
+        elementOmtaleHtml: elementOmtale,
+        kommentar,
+      });
+    },
+    [onResultat, testregel]
+  );
 
   const onKommentar = useCallback(
     (resultatId: number, kommentar?: string) => {
@@ -148,9 +150,10 @@ const TestForm = ({
   }, [onResultatUpdate, resultaterById, skjemaerMedSvar]);
 
   const cleanHTML = useMemo(
-    () => DOMPurify.sanitize(testregel.kravTilSamsvar ?? '', {
-      USE_PROFILES: { html: true },
-    }),
+    () =>
+      DOMPurify.sanitize(testregel.kravTilSamsvar ?? '', {
+        USE_PROFILES: { html: true },
+      }),
     [testregel.kravTilSamsvar]
   );
   const kravTilSamsvar = { __html: cleanHTML };
@@ -172,6 +175,7 @@ const TestForm = ({
         onAnswer={onAnswer}
         slettTestelement={slettTestelement}
         showHelpText={showHelpText}
+        onToggleHelpText={onToggleHelpText}
         onChangeKommentar={onKommentar}
         detaljerMap={detaljerMap}
         isLoading={isLoading}
@@ -180,7 +184,6 @@ const TestForm = ({
     </div>
   );
 };
-
 
 function isEqual(a: Svar, b: Svar) {
   return a.steg === b.steg && a.svar === b.svar;

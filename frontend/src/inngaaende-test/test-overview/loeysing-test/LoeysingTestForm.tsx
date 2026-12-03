@@ -5,7 +5,7 @@ import TestForm from '@test/testregel-form/TestForm';
 import TestFormForenklaList from '@test/testregel-form/testform-forenkla/TestFormForenklaList';
 import { ActiveTest, TestResultUpdate } from '@test/types';
 import classNames from 'classnames';
-import { Col } from "react-bootstrap";
+import { Col } from 'react-bootstrap';
 
 interface Props {
   activeTest: ActiveTest | undefined;
@@ -19,6 +19,7 @@ interface Props {
   leggTilFlereTestelementer: () => void;
   onClickSave: () => void;
   testregelListLength: number;
+  onToggleHelpText?: (() => void) | undefined;
 }
 
 const LoeysingTestForm = ({
@@ -33,6 +34,7 @@ const LoeysingTestForm = ({
   leggTilFlereTestelementer,
   onClickSave,
   testregelListLength,
+  onToggleHelpText,
 }: Props) => {
   if (!activeTest) {
     return null;
@@ -51,6 +53,7 @@ const LoeysingTestForm = ({
           resultater={activeTest.testResultList}
           onResultat={onResultat}
           showHelpText={showHelpText}
+          onToggleHelpText={onToggleHelpText}
           slettTestelement={onSlettTestelement}
           isLoading={loading}
         />
@@ -60,6 +63,7 @@ const LoeysingTestForm = ({
           testregel={activeTest.testregel}
           resultater={activeTest.testResultList}
           showHelpText={true}
+          onToggleHelpText={onToggleHelpText}
           onResultat={onResultat}
           slettTestelement={onSlettTestelement}
           isLoading={false}

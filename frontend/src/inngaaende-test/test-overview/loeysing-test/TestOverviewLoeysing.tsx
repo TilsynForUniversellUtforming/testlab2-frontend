@@ -92,7 +92,7 @@ const TestOverviewLoeysingSContent = ({
     testKeys,
     innhaldstypeList,
   });
-  const [showHelpText, setShowHelpText] = useState(true);
+  const [showHelpText, setShowHelpText] = useState(false);
 
 
   const {activeTest,onChangeSideutval} = useTestSession()
@@ -109,9 +109,9 @@ const TestOverviewLoeysingSContent = ({
 
   // Determine if right column has content (currently empty, so it won't display)
   const hasRightColumnContent = activeTest?.testregel.definition?.helptext && showHelpText;
-  const mainColWidth = hasRightColumnContent ? 8 : 10;
-  const rightColWidth = hasRightColumnContent ? 2 : 0;
-  
+  const mainColWidth = hasRightColumnContent ? 6 : 10;
+  const rightColWidth = hasRightColumnContent ? 4 : 0;
+
   useEffect(() => {
     if (alert) {
       modalRef.current?.showModal();
@@ -151,6 +151,7 @@ const TestOverviewLoeysingSContent = ({
             progressionPercent={progressionPercent}
             testregelList={testregelListElements}
             showHelpText={showHelpText}
+            onToggleHelpText={() => setShowHelpText(!showHelpText)}
           />
         </Col>
         {hasRightColumnContent && (
