@@ -45,7 +45,7 @@ const LoeysingTestContent = memo(
     onToggleHelpText,
   }: Props) => {
     const { testgrunnlagId, loeysingId } = useParams();
-    const [, setItemsPerRow] = useState(calculateItemsPerRow);
+    const [itemsPerRow, setItemsPerRow] = useState(calculateItemsPerRow);
     const alertRef = useRef<HTMLDialogElement>(null);
     const [loading, setLoading] = useState(false);
 
@@ -62,6 +62,15 @@ const LoeysingTestContent = memo(
     }, []);
 
     const { pageType, activeTest, setActiveTest } = useTestSession();
+    const [activeResult, setActiveResult] =
+      useState<ResultatManuellKontroll | undefined>(undefined);
+
+    const handleSetActiveResult = useCallback(
+      (resultat: ResultatManuellKontroll | undefined) => {
+        setActiveResult(resultat);
+      },
+      []
+    );
 
     const handleSetInactiveTest = useCallback(() => {
       setActiveTest(undefined);
@@ -140,9 +149,10 @@ const LoeysingTestContent = memo(
               leggTilFlereTestelementer={leggTilFlereTestelementer}
               onClickSave={onClickSave}
               testregelListLength={testregelList.length}
+              activeResult={activeResult}
             />
           )}
-          <TestOverviewResultList />
+          <TestOverviewResultList onSetActiveResult={handleSetActiveResult} />
         </div>
         <AlertModal
           ref={alertRef}

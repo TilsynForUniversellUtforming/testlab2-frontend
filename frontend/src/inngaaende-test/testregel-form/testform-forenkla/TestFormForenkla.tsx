@@ -52,8 +52,6 @@ const TestFormForenkla = (props: Props) => {
 
   const successFullSubmit = formMethods.formState.isSubmitSuccessful;
 
-  const helptext = sanitizeHelptext(props);
-  const instruksjon = sanitizeInstruksjon(props);
 
   const utfallOptions = useUtfallOption(props.testregel.definition.utfall);
   const utfallOptionsWithCustom = useMemo(

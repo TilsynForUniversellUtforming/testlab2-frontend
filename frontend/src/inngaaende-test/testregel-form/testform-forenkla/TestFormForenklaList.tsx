@@ -2,7 +2,13 @@ import { Testregel } from '@testreglar/api/types';
 import { ElementResultat, ResultatManuellKontroll } from '@test/api/types';
 import { TestResultUpdate } from '@test/types';
 import TestFormForenkla from '@test/testregel-form/testform-forenkla/TestFormForenkla';
-import { Card, Details, Heading, Paragraph, Switch } from '@digdir/designsystemet-react';
+import {
+  Card,
+  Details,
+  Heading,
+  Paragraph,
+  Switch,
+} from '@digdir/designsystemet-react';
 import TestlabStatusTag from '@common/status-badge/TestlabStatusTag';
 import style from '../test-form.module.scss';
 
@@ -20,21 +26,12 @@ interface Props {
   isLoading: boolean;
   isDemoApp: boolean;
   onCreateForenklaResultat?: (resultat: ResultatManuellKontroll) => void;
-  onToggleHelpText?: (() => void) | undefined;
+  onToggleHelpText?: () => void;
+  activeResult?: ResultatManuellKontroll;
 }
 
 const TestFormForenklaList = (props: Props) => {
-  const resultatList: ResultatManuellKontroll[] = [];
 
-  if (props.resultater.length === 0) {
-    resultatList.push(
-      createForenklaBaseResultat({
-        testregelId: props.testregel.id,
-      })
-    );
-  } else {
-    resultatList.push(...props.resultater);
-  }
 
   const isAutomatisk = props.testregel.modus == 'automatisk';
   const isForenkla = props.testregel.modus == 'manuell-forenkla';
@@ -47,8 +44,10 @@ const TestFormForenklaList = (props: Props) => {
     [props.testregel.definition?.description]
   );
 
-  const activeResult = props.resultater.length > 0 ? props.resultater[0] : undefined;
 
+  const activeResult = props.activeResult;
+  // const activeResult =
+  //   props.resultater.length > 0 ? props.resultater[0] : undefined;
 
   return (
     <div className={style.testForm}>
@@ -73,40 +72,21 @@ const TestFormForenklaList = (props: Props) => {
             activeResult={activeResult}
           />
         )}
-        {isAutomatisk &&
-          activeResult && (
-            <TestFormAutomatisk
-              testregel={props.testregel}
-              showHelpText={props.showHelpText}
-              onResultat={props.onResultat}
-              slettTestelement={props.slettTestelement}
-              isLoading={props.isLoading}
-              isDemoApp={props.isDemoApp}
-              onCreateForenklaResultat={props.onCreateForenklaResultat}
-              activeResult={activeResult}
-            />
-          )}
+        {isAutomatisk && activeResult && (
+          <TestFormAutomatisk
+            testregel={props.testregel}
+            showHelpText={props.showHelpText}
+            onResultat={props.onResultat}
+            slettTestelement={props.slettTestelement}
+            isLoading={props.isLoading}
+            isDemoApp={props.isDemoApp}
+            onCreateForenklaResultat={props.onCreateForenklaResultat}
+            activeResult={activeResult}
+          />
+        )}
       </div>
     </div>
   );
 };
 
 export default TestFormForenklaList;
-
-function createForenklaBaseResultat({
-  testregelId,
-}: {
-  testregelId: number;
-}): ResultatManuellKontroll {
-  return {
-    id: 0,
-    svar: [],
-    status: 'UnderArbeid',
-    testgrunnlagId: 0,
-    loeysingId: 0,
-    testregelId,
-    sideutvalId: 0,
-    sistLagra: new Date().toISOString(),
-    element: {},
-  };
-}

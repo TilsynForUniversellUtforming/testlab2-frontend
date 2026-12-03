@@ -6,6 +6,7 @@ import TestFormForenklaList from '@test/testregel-form/testform-forenkla/TestFor
 import { ActiveTest, TestResultUpdate } from '@test/types';
 import classNames from 'classnames';
 import { Col } from 'react-bootstrap';
+import { ResultatManuellKontroll } from '@test/api/types';
 
 interface Props {
   activeTest: ActiveTest | undefined;
@@ -19,7 +20,8 @@ interface Props {
   leggTilFlereTestelementer: () => void;
   onClickSave: () => void;
   testregelListLength: number;
-  onToggleHelpText?: (() => void) | undefined;
+  onToggleHelpText?: (() => void);
+  activeResult?: ResultatManuellKontroll;
 }
 
 const LoeysingTestForm = ({
@@ -35,6 +37,7 @@ const LoeysingTestForm = ({
   onClickSave,
   testregelListLength,
   onToggleHelpText,
+  activeResult,
 }: Props) => {
   if (!activeTest) {
     return null;
@@ -66,8 +69,9 @@ const LoeysingTestForm = ({
           onToggleHelpText={onToggleHelpText}
           onResultat={onResultat}
           slettTestelement={onSlettTestelement}
-          isLoading={false}
+          isLoading={loading}
           isDemoApp={false}
+          activeResult={activeResult}
         />
       )}
       <TestlabDivider />
