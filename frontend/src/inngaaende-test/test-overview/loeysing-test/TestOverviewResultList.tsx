@@ -10,7 +10,7 @@ import styles from './testform-results.module.scss';
 import { ActiveTest, PageType } from '@test/types';
 import { Button } from '@digdir/designsystemet-react';
 import { ButtonColor, ButtonSize } from '@common/types';
-import { PencilIcon, TrashIcon } from '@navikt/aksel-icons';
+import { PencilIcon, TrashIcon, ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
 import { Testregel } from '@testreglar/api/types';
 
 interface TestOverviewResultListProps {
@@ -40,6 +40,9 @@ const TestOverviewResultList = ({
     testregelMap,
     pageTypeMap
   );
+
+  console.log('TeactiveTestresultList', resultElements);
+
 
   const handleEdit = (resultatId: number) => {
     const resultat = activeTestresultList.find(
@@ -162,7 +165,7 @@ export const getResultColumns = (
   {
     accessorKey: 'ekstraSjekk',
     header: 'Flagget',
-    cell: (info) => info.getValue(),
+    cell: (info) => info.getValue() ? <ExclamationmarkTriangleIcon /> : null,
   },
 ];
 
