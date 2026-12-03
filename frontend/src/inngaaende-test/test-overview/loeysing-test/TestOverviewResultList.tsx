@@ -10,7 +10,7 @@ import styles from './testform-results.module.scss';
 import { PageType } from '@test/types';
 
 
-const TestOverviewResultList = (resultat: ResultatManuellKontroll[]) => {
+const TestOverviewResultList = () => {
   const { testResults, testreglar,pageTypeList } = useTestSession();
 
   const testregelMap = new Map(testreglar.map(testregel => [testregel.id, testregel.testregelId]));

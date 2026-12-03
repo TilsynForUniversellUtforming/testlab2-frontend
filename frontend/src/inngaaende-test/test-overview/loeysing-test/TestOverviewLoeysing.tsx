@@ -6,7 +6,7 @@ import LoeysingTestLeftColumn from '@test/test-overview/loeysing-test/LoeysingTe
 import LoeysingTestRightColumn from '@test/test-overview/loeysing-test/LoeysingTestRightColumn';
 import TestFerdig from '@test/test-overview/loeysing-test/TestFerdig';
 import { TestContextKontroll, TestOverviewLoaderResponse } from '@test/types';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLoaderData, useOutletContext, useParams } from 'react-router';
 import 'bootstrap/dist/css/bootstrap-grid.min.css';
 import styles from './loeysing-test.module.css';
@@ -92,6 +92,8 @@ const TestOverviewLoeysingSContent = ({
     testKeys,
     innhaldstypeList,
   });
+  const [showHelpText, setShowHelpText] = useState(true);
+
 
   const {activeTest,onChangeSideutval} = useTestSession()
 
@@ -106,10 +108,10 @@ const TestOverviewLoeysingSContent = ({
   });
 
   // Determine if right column has content (currently empty, so it won't display)
-  const hasRightColumnContent = false;
+  const hasRightColumnContent = activeTest?.testregel.definition?.helptext && showHelpText;
   const mainColWidth = hasRightColumnContent ? 8 : 10;
   const rightColWidth = hasRightColumnContent ? 2 : 0;
-
+  
   useEffect(() => {
     if (alert) {
       modalRef.current?.showModal();
@@ -148,11 +150,12 @@ const TestOverviewLoeysingSContent = ({
           <LoeysingTestContent
             progressionPercent={progressionPercent}
             testregelList={testregelListElements}
+            showHelpText={showHelpText}
           />
         </Col>
         {hasRightColumnContent && (
           <Col as={'aside'} xs={rightColWidth} className={styles.loeysingTestRightColumn}>
-            <LoeysingTestRightColumn />
+            <LoeysingTestRightColumn helptext={activeTest?.testregel.definition?.helptext}/>
           </Col>
         )}
         {alert && (

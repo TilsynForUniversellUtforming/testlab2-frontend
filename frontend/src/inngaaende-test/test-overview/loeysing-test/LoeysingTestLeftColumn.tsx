@@ -20,7 +20,6 @@ const LoeysingTestLeftColumn = ({
 
   return (
     <>
-      <h1>Left Column</h1>
       <Row className={styles.leftColumnRow}>
         <PageTypeSelector
           sideutvalList={pageTypeList}

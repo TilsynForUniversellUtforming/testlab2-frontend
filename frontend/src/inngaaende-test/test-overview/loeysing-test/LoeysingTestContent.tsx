@@ -15,6 +15,7 @@ import LoeysingTestForm from '@test/test-overview/loeysing-test/LoeysingTestForm
 interface Props {
   progressionPercent: number;
   testregelList: TestregelOverviewElement[];
+  showHelpText: boolean;
 }
 
 const chunkArray = <T extends object>(array: T[], size: number) => {
@@ -37,10 +38,9 @@ function alleHarUtfall(resultater: ResultatManuellKontroll[]) {
 }
 
 const LoeysingTestContent = memo(
-  ({ progressionPercent, testregelList }: Props) => {
+  ({ progressionPercent, testregelList, showHelpText }: Props) => {
     const { testgrunnlagId, loeysingId } = useParams();
     const [itemsPerRow, setItemsPerRow] = useState(calculateItemsPerRow);
-    const [showHelpText, setShowHelpText] = useState(true);
     const alertRef = useRef<HTMLDialogElement>(null);
     const [loading, setLoading] = useState(false);
 
@@ -56,8 +56,7 @@ const LoeysingTestContent = memo(
       return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const { pageType, activeTest, setActiveTest } =
-      useTestSession();
+    const { pageType, activeTest, setActiveTest } = useTestSession();
 
     const handleSetInactiveTest = useCallback(() => {
       setActiveTest(undefined);
@@ -67,12 +66,9 @@ const LoeysingTestContent = memo(
       setLoading(false);
     }, [activeTest?.testResultList]);
 
-
     const onClickSave = useCallback(() => {
       handleSetInactiveTest();
     }, [handleSetInactiveTest]);
-
-
 
     const leggTilFlereTestelementer = useCallback(() => {
       if (

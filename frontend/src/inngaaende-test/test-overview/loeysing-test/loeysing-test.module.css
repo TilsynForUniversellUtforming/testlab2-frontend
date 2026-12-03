@@ -29,7 +29,9 @@
 .loeysingTestLeftColumn,
 .loeysingTestRightColumn {
   background: var(--ds-color-neutral-background-default);
+  /*
   border: 1px solid var(--ds-color-neutral-border-subtle);
+  */
   border-radius: 0.75rem;
   min-height: 200px;
   padding: 1rem;
@@ -39,6 +41,10 @@
 .loeysingTestRightColumn h1 {
   margin: 0;
   font-size: 1rem;
+}
+
+.loeysingTestRightColumn .helptextHeading {
+  background-color: var(--ds-color-brand1-surface-active);
 }
 
 .manualTestHeading {
