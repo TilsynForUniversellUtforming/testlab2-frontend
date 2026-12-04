@@ -16,3 +16,11 @@
   gap: 0.25rem;
   align-items: center;
 }
+
+.flaggedIcon {
+  background-color: var(--ds-color-warning-surface-tinted);
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 6px;
+}
+

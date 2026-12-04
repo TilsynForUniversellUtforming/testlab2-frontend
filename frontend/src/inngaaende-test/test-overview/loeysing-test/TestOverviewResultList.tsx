@@ -165,7 +165,12 @@ export const getResultColumns = (
   {
     accessorKey: 'ekstraSjekk',
     header: 'Flagget',
-    cell: (info) => info.getValue() ? <ExclamationmarkTriangleIcon /> : null,
+    cell: (info) =>
+      info.getValue() ? (
+        <div className={styles.flaggedIcon}>
+          <ExclamationmarkTriangleIcon />
+        </div>
+      ) : null,
   },
 ];
 
