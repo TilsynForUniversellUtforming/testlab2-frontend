@@ -7,5 +7,5 @@ data class TestKoeyringDTO(
     val loeysing: LoeysingVerksemd,
     val sistOppdatert: LocalDate,
     val framgang: Framgang?,
-    val antallNettsider: Int,
+    val antallNettsider: Int?=0,
 )
