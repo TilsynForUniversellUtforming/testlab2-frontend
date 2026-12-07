@@ -85,9 +85,11 @@ describe('<TestFormForenkla />', () => {
       }
     );
 
-    expect(screen.getByLabelText('Vel utfall', { exact: false })).toHaveValue(
-      'Samsvar: Samsvarer med kravet'
-    );
+    // Find the checked radio button for the default utfall
+    const checkedRadio = screen.getByRole('radio', { checked: true }) as HTMLInputElement;
+    expect(checkedRadio).toBeDefined();
+    expect(checkedRadio.parentElement?.textContent).toContain('Samsvarer med kravet');
+
     expect(
       screen.queryByLabelText('Vel resultat for eigendefinert utfall', {
         exact: false,
@@ -130,9 +132,10 @@ describe('<TestFormForenkla />', () => {
       }
     );
 
-    expect(screen.getByLabelText('Vel utfall', { exact: false })).toHaveValue(
-      'Samsvar: Samsvarer med kravet'
-    );
+    // Find the checked radio button - should be the second one (default: true)
+    const checkedRadio = screen.getByRole('radio', { checked: true }) as HTMLInputElement;
+    expect(checkedRadio).toBeDefined();
+    expect(checkedRadio.parentElement?.textContent).toContain('Bryt med kravet');
   });
 
   it('allows submitting a custom utfall in addition to the predefined options', async () => {
@@ -156,13 +159,6 @@ describe('<TestFormForenkla />', () => {
     );
 
     const user = userEvent.setup();
-    const utfallSelect = screen.getByLabelText('Vel utfall', { exact: false });
-
-    expect(utfallSelect).toHaveValue('Samsvar: Samsvarer med kravet');
-
-    const utfallOptions = within(utfallSelect).getAllByRole('option');
-    expect(utfallOptions.at(-1)).toHaveValue('custom');
-    expect(utfallOptions.at(-1)).toHaveTextContent('Eigendefinert utfall');
 
     expect(
       screen.queryByText(
@@ -175,10 +171,9 @@ describe('<TestFormForenkla />', () => {
       'Knapp for innsending'
     );
 
-    await user.selectOptions(
-      utfallSelect,
-      'custom'
-    );
+    // Find and click the custom radio button by text content
+    const customRadio = screen.getByLabelText(/Eigendefinert utfall/);
+    await user.click(customRadio);
 
     expect(
       screen.getByLabelText('Vel resultat for eigendefinert utfall', {

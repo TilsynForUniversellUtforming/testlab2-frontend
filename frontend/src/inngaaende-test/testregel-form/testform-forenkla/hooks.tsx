@@ -95,7 +95,7 @@ export const useUtfallOption = (utfall: TestregelUtfall[]) => {
           </>
         ),
         label: capitalize(utfall.testresultat) + ': ' + utfall.beskrivelse,
-        value: utfall.id,
+        value: index,
       })),
     [utfall]
   );
