@@ -74,6 +74,7 @@ export interface TestlabTableProps<T extends object> {
   customStyle?: TableStyle;
   rowActions?: TableRowAction[];
   classNames?: string[];
+  hasHeader?: boolean;
 }
 
 /**
@@ -111,6 +112,7 @@ const TestlabTable = <T extends object>({
   },
   rowActions,
   classNames,
+  hasHeader = true,
 }: TestlabTableProps<T>): ReactElement => {
   const isLoading = loading ?? false;
   const [columns, setColumns] = useState<typeof defaultColumns>(() => [
@@ -230,14 +232,16 @@ const TestlabTable = <T extends object>({
 
   return (
     <div className="testlab-table">
-      <ControlHeader
-        filterPreference={filterPreference ?? 'all'}
-        table={table}
-        onChangeFilter={onChangeGlobalFilter}
-        small={customStyle?.small}
+      {hasHeader && (
+        <ControlHeader
+          filterPreference={filterPreference ?? 'all'}
+          table={table}
+          onChangeFilter={onChangeGlobalFilter}
+          small={customStyle?.small}
         rowActionEnabled={rowSelectionEnabled && isDefined(rowSelection)}
         rowActions={rowActions}
       />
+      )}
       <Table
         className={classnames(classNames, 'testlab-table__table', {
           'table-error': !!actionRequiredError,

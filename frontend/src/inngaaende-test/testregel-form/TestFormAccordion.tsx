@@ -1,9 +1,12 @@
-import { Heading } from '@digdir/designsystemet-react';
+import { Heading, Switch } from '@digdir/designsystemet-react';
 import { elementOmtaleSide, Svar } from '@test/api/types';
 import SistLagra from '@test/test-overview/loeysing-test/SistLagra';
 import TestFormResultat from '@test/testregel-form/TestFormResultat';
 import TestFormStepWrapper from '@test/testregel-form/TestFormStepWrapper';
-import { SkjemaMedSvar, TestresultatDetaljer, } from '@test/testregel-form/types';
+import {
+  SkjemaMedSvar,
+  TestresultatDetaljer,
+} from '@test/testregel-form/types';
 import { Testregel } from '@testreglar/api/types';
 import React, { useEffect, useState } from 'react';
 
@@ -27,10 +30,10 @@ type Props = {
   showHelpText: boolean;
   isLoading: boolean;
   isDemoApp?: boolean;
+  onToggleHelpText?: (() => void) | undefined;
 };
 
-
-export function   TestFormAccordion({
+export function TestFormAccordion({
   testregel,
   skjemaerMedSvar,
   onAnswer,
@@ -40,6 +43,7 @@ export function   TestFormAccordion({
   showHelpText,
   isLoading,
   isDemoApp,
+  onToggleHelpText,
 }: Readonly<Props>) {
   const items = useTestFormItems(skjemaerMedSvar, testregel, detaljerMap);
 
@@ -58,9 +62,7 @@ export function   TestFormAccordion({
 
   useEffect(() => {
     setShowForm((prevState) =>
-      Object.keys(prevState).length === items.length
-        ? prevState
-        : initState()
+      Object.keys(prevState).length === items.length ? prevState : initState()
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
@@ -112,23 +114,23 @@ export function   TestFormAccordion({
     onAnswer(kilde.svar, index);
   }
 
-
-
-
   if (items.length === 1) {
     const { skjemaMedSvar, resultatId, elementOmtale, detaljer } = items[0];
 
     return (
       <>
         {renderForm(resultatId, skjemaMedSvar, 0, elementOmtale, detaljer)}
-        <SistLagra sistLagra={detaljer?.sistLagra ?? ''} isLoading={isLoading} />
+        <SistLagra
+          sistLagra={detaljer?.sistLagra ?? ''}
+          isLoading={isLoading}
+        />
       </>
     );
   }
 
-
   return (
     <div className={classes.skjemaer}>
+      <Switch label={'Vis hjelpetekst'} onChange={onToggleHelpText}></Switch>
       {items.map(
         ({ skjemaMedSvar, resultatId, elementOmtale, detaljer }, index) => {
           return (
@@ -151,7 +153,13 @@ export function   TestFormAccordion({
                   >
                     Test {index + 1}
                   </Heading>
-                  {index !== 0 && <KopierSvarDropdown index={index} items={items} kopierSvar={kopierSvar} />}
+                  {index !== 0 && (
+                    <KopierSvarDropdown
+                      index={index}
+                      items={items}
+                      kopierSvar={kopierSvar}
+                    />
+                  )}
                   {renderForm(
                     resultatId,
                     skjemaMedSvar,
@@ -170,7 +178,8 @@ export function   TestFormAccordion({
                 </div>
               )}
             </div>
-          );}
+          );
+        }
       )}
     </div>
   );

@@ -3,7 +3,6 @@ import { createOptionsFromLiteral } from '@common/util/stringutils';
 import { Testregel } from '@testreglar/api/types';
 import { ResultatManuellKontroll } from '@test/api/types';
 import { TestResultUpdate } from '@test/types';
-import { Details } from '@digdir/designsystemet-react';
 import DOMPurify from 'dompurify';
 import styles from '@test/testregel-form/test-form.module.scss';
 import {
@@ -33,9 +32,9 @@ interface Props {
   isLoading: boolean;
   isDemoApp: boolean;
   onCreateForenklaResultat?: (resultat: ResultatManuellKontroll) => void;
-  activeResult:ResultatManuellKontroll
+  activeResult: ResultatManuellKontroll;
+  onToggleHelpText?: (() => void) | undefined;
 }
-
 
 const TestFormForenkla = (props: Props) => {
   if (props.testregel.definition === undefined) {
@@ -51,19 +50,17 @@ const TestFormForenkla = (props: Props) => {
     props.testregel.definition.utfall
   );
 
-  const successFullSubmit = formMethods.formState.isSubmitSuccessful
+  const successFullSubmit = formMethods.formState.isSubmitSuccessful;
 
-
-  const helptext = sanitizeHelptext(props);
-  const instruksjon = sanitizeInstruksjon(props);
 
   const utfallOptions = useUtfallOption(props.testregel.definition.utfall);
   const utfallOptionsWithCustom = useMemo(
     () => [
       ...utfallOptions,
       {
-        label: 'Eigendefinert utfall',
+        elementLabel: <strong>Eigendefinert utfall</strong>,
         value: customUtfallValue,
+        label: 'Eigendefinert utfall',
       },
     ],
     [utfallOptions]
@@ -72,8 +69,8 @@ const TestFormForenkla = (props: Props) => {
   const customUtfallTestresultatOptions = useMemo(() => {
     const availableUtfallTypes = Array.from(
       new Set(
-        props.testregel.definition!.utfall
-          .map((utfall) => utfall.testresultat)
+        props.testregel
+          .definition!.utfall.map((utfall) => utfall.testresultat)
           .concat(props.activeResult.element?.elementResultat ?? [])
       )
     );
@@ -81,7 +78,6 @@ const TestFormForenkla = (props: Props) => {
     return createOptionsFromLiteral(availableUtfallTypes);
   }, [props.activeResult.element?.elementResultat, props.testregel.definition]);
   const valgtUtfallIndex = formMethods.watch('valgtUtfallIndex');
-
 
   const erEigendefinertUtfall = valgtUtfallIndex === customUtfallValue;
 
@@ -98,7 +94,8 @@ const TestFormForenkla = (props: Props) => {
       testresultat = values.customUtfallTestresultat;
       beskrivelse = values.customUtfallBeskrivelse;
     } else {
-      const utfall = props.testregel.definition!.utfall[values.valgtUtfallIndex];
+      const utfall =
+        props.testregel.definition!.utfall[values.valgtUtfallIndex];
       if (!utfall) {
         return;
       }
@@ -133,13 +130,13 @@ const TestFormForenkla = (props: Props) => {
       kommentar: oppdatertResultat.kommentar,
       elementOmtale: oppdatertResultat.element?.elementOmtale,
       elementOmtaleHtml: oppdatertResultat.element?.elementOmtaleHtml,
-      elementPlassering : oppdatertResultat.element?.elementPlassering,
+      elementPlassering: oppdatertResultat.element?.elementPlassering,
       ekstraSjekk: oppdatertResultat.ekstraSjekk,
       resultat: mapToTestregelResultat(testresultat, beskrivelse, utfallId),
     });
   };
 
-  const description = formMethods.getValues("elementOmtale")
+  const description = formMethods.getValues('elementOmtale');
 
   return (
     <div className={styles.testForm}>
@@ -149,22 +146,6 @@ const TestFormForenkla = (props: Props) => {
         hasRequiredFields={false}
         className={styles.testFormContent}
       >
-        <div
-          className={styles.testFormDescription}
-          dangerouslySetInnerHTML={instruksjon}
-        ></div>
-        <Details>
-          <Details.Summary className={styles.testFormHelptext}>
-            Hjelpetekst
-          </Details.Summary>
-          <div
-            className={styles.testFormDescription}
-            dangerouslySetInnerHTML={{
-              __html: props.showHelpText ? helptext.__html : '',
-            }}
-          ></div>
-        </Details>
-
         <fieldset className={styles.testFormFields}>
           <TestlabForm.FormInput<TestformForenklaFormValues>
             label={'Beskriv elementet'}
@@ -183,6 +164,7 @@ const TestFormForenkla = (props: Props) => {
             name="valgtUtfallIndex"
             options={utfallOptionsWithCustom}
             required
+            radio={true}
           />
 
           {erEigendefinertUtfall && (
@@ -232,25 +214,19 @@ const TestFormForenkla = (props: Props) => {
           resultatId={props.activeResult.id}
           isDemo={props.isDemoApp}
         />
-
         {successFullSubmit && (
           <StatusMessageBox statusmessage={'Lagra ' + description} />
         )}
-
         <TestElementFooter
           slettTestelement={props.slettTestelement}
           resultatId={props.activeResult.id}
           isLoading={props.isLoading}
         />
-
         <TestlabForm.FormButtons />
       </TestlabForm>
     </div>
   );
 };
-
-
-
 
 function sanitizeHelptext(props: Props) {
   const cleanHTML = DOMPurify.sanitize(

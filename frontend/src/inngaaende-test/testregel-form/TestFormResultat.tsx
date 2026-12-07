@@ -11,6 +11,8 @@ import { TestregelResultat } from '@test/util/testregelParser';
 import DOMPurify from 'dompurify';
 import { useState } from 'react';
 import styles from '@test/testregel-form/test-form.module.scss';
+import { ResultatManuellKontroll, ResultatManuellKontrollViewElement } from '@test/api/types';
+import { useTestSession } from '@test/test-overview/hooks/testSessionContext';
 
 interface Props {
   resultatId: number;
@@ -110,5 +112,7 @@ function getResultSeverity(
 
   return { severity: 'info', title: 'Ukjent resultat' };
 }
+
+
 
 export default TestFormResultat;

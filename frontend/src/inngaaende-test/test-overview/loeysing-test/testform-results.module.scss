@@ -1,0 +1,26 @@
+.test-form-results table {
+    font-size: var(--ds-body-sm-font-size);
+
+    border-spacing: 0 0.3rem;
+    th {
+        background-color: var(--ds-color-accent-surface-active);
+    }
+
+    td {
+        background-color: var(--ds-color-accent-surface-tinted);
+    }
+}
+
+.resultActions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.flaggedIcon {
+  background-color: var(--ds-color-warning-surface-tinted);
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 6px;
+}
+

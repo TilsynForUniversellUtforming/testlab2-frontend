@@ -26,6 +26,7 @@ export interface TestSessionContextType {
   pageType: PageType;
   pageTypeList: PageType[];
   onChangeSideutval: (sideId: number) => void;
+  testreglar: Testregel[];
 
   // Test State
   activeTest: ActiveTest | undefined;
@@ -62,8 +63,6 @@ export interface TestSessionProviderProps {
   testResultatForLoeysing: ResultatManuellKontroll[];
   sideutvalForLoeysing: Sideutval[];
   testreglarForLoeysing: Testregel[];
-  testKeys: string[];
-
   // Callbacks
   raiseAlert: (severity: Severity, title: string, message: string) => void;
 
@@ -83,7 +82,6 @@ export const TestSessionProvider: React.FC<TestSessionProviderProps> = ({
   testResultatForLoeysing,
   sideutvalForLoeysing,
   testreglarForLoeysing,
-  testKeys,
   raiseAlert,
   children,
 }) => {
@@ -130,6 +128,7 @@ export const TestSessionProvider: React.FC<TestSessionProviderProps> = ({
       pageType,
       pageTypeList,
       onChangeSideutval,
+      testreglar: testreglarForLoeysing,
 
       // Test State
       activeTest,
@@ -155,6 +154,7 @@ export const TestSessionProvider: React.FC<TestSessionProviderProps> = ({
       testStatusMap,
       processData,
       raiseAlert,
+      testreglarForLoeysing,
     ]
   );
 

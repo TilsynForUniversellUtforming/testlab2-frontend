@@ -1,35 +1,22 @@
 import AlertModal from '@common/alert/AlertModal';
-import TestlabDivider from '@common/divider/TestlabDivider';
-import { ButtonVariant } from '@common/types';
-import { Button } from '@digdir/designsystemet-react';
 import { ElementResultat, ResultatManuellKontroll } from '@test/api/types';
-import TestRegelParamSelection from '@test/test-overview/loeysing-test/TestRegelParamSelection';
-import TestForm from '@test/testregel-form/TestForm';
 import {
-  ManuellTestStatus,
+  ActiveTest,
   TestregelOverviewElement,
   TestResultUpdate,
 } from '@test/types';
-import classNames from 'classnames';
-import React, {
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import TestregelButtonList from '@test/testregel-form/TestregelButtonList';
-import TestFormForenklaList from '@test/testregel-form/testform-forenkla/TestFormForenklaList';
 import { useTestSession } from '@test/test-overview/hooks/testSessionContext';
 import { useTestResultatActions } from '@test/test-overview/hooks/useTestResultatActions';
+import TestOverviewResultList from '@test/test-overview/loeysing-test/TestOverviewResultList';
+import LoeysingTestForm from '@test/test-overview/loeysing-test/LoeysingTestForm';
 
 interface Props {
   progressionPercent: number;
   testregelList: TestregelOverviewElement[];
-  onChangeTestregel: (testregelId: number) => void;
-  onChangeStatus: (status: ManuellTestStatus, testregelId: number) => void;
+  showHelpText: boolean;
+  onToggleHelpText?: () => void;
 }
 
 const chunkArray = <T extends object>(array: T[], size: number) => {
@@ -51,21 +38,16 @@ function alleHarUtfall(resultater: ResultatManuellKontroll[]) {
   return resultater.every((r) => r.element?.elementUtfall != null);
 }
 
-
-
 const LoeysingTestContent = memo(
   ({
-    progressionPercent,
-    testregelList,
-     onChangeTestregel,
-    onChangeStatus,
+     testregelList,
+    showHelpText,
+    onToggleHelpText,
   }: Props) => {
     const { testgrunnlagId, loeysingId } = useParams();
     const [itemsPerRow, setItemsPerRow] = useState(calculateItemsPerRow);
-    const [showHelpText, setShowHelpText] = useState(true);
     const alertRef = useRef<HTMLDialogElement>(null);
     const [loading, setLoading] = useState(false);
-
 
     const testResultatActions = useTestResultatActions();
     const doUpdateTestResult = testResultatActions.doUpdateTestResult;
@@ -73,39 +55,34 @@ const LoeysingTestContent = memo(
     const createNewTestResult = testResultatActions.createNewTestResult;
     const onSetPageOutCome = testResultatActions.doSetTestregelOutcome;
 
-
     useEffect(() => {
       const handleResize = () => setItemsPerRow(calculateItemsPerRow());
       window.addEventListener('resize', handleResize);
       return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const { pageType, innhaldstype, activeTest,setActiveTest } = useTestSession();
+    const { pageType, activeTest, setActiveTest } = useTestSession();
+    const [activeResult, setActiveResult] =
+      useState<ResultatManuellKontroll | undefined>(undefined);
+
+    const handleSetActiveResult = useCallback(
+      (resultat: ResultatManuellKontroll | undefined) => {
+        setActiveResult(resultat);
+      },
+      []
+    );
 
     const handleSetInactiveTest = useCallback(() => {
       setActiveTest(undefined);
     }, [setActiveTest]);
 
-
     useEffect(() => {
       setLoading(false);
     }, [activeTest?.testResultList]);
 
-
-
-    const chunkedTestregelList = useMemo(
-      () => chunkArray(testregelList, itemsPerRow),
-      [testregelList, itemsPerRow]
-    );
-
     const onClickSave = useCallback(() => {
       handleSetInactiveTest();
     }, [handleSetInactiveTest]);
-
-    const toggleShowHelpText = useCallback(
-      () => setShowHelpText((prev) => !prev),
-      []
-    );
 
     const leggTilFlereTestelementer = useCallback(() => {
       if (
@@ -145,7 +122,7 @@ const LoeysingTestContent = memo(
     );
 
     const onChangeSideUtfall = useCallback(
-      (resultat: ElementResultat, testregelId:number, sideutvalId:number) => {
+      (resultat: ElementResultat, testregelId: number, sideutvalId: number) => {
         onSetPageOutCome?.(resultat, testregelId, sideutvalId);
       },
       [activeTest, onSetPageOutCome, pageType.sideId]
@@ -157,78 +134,25 @@ const LoeysingTestContent = memo(
 
     return (
       <>
-        <TestRegelParamSelection
-          pageType={pageType.pageType}
-          innhaldstype={innhaldstype.innhaldstype}
-          progressionPercent={progressionPercent}
-          toggleShowHelpText={toggleShowHelpText}
-          showHelpText={showHelpText}
-          url={pageType.url}
-        />
         <div>
-          {chunkedTestregelList.map((row) => {
-            const rowKey = row.map((tr) => tr.testregelId).join('-');
-            return (
-              <div
-                className={classNames('testregel-row', {
-                  single: testregelList.length === 1,
-                })}
-                key={rowKey}
-              >
-                <TestregelButtonList
-                  TestregelOverviewRow={row}
-                  activeTest={activeTest}
-                  onChangeTestregel={onChangeTestregel}
-                  onChangeStatus={onChangeStatus}
-                  onSetSideUtfall={onChangeSideUtfall}
-                />
-
-                {row.some((tr) => tr.testregelId === Number(activeTest?.testregel.id)) &&
-                  activeTest &&
-                  activeTest.testResultList.length > 0 && (
-                    <div
-                      className={classNames('testregel-form-wrapper', {
-                        single: testregelList.length === 1,
-                      })}
-                    >
-                      {isManuell && (
-                        <TestForm
-                          testregel={activeTest.testregel}
-                          resultater={activeTest.testResultList}
-                          onResultat={handleUpdateResult}
-                          showHelpText={showHelpText}
-                          slettTestelement={handleSlettTestelement}
-                          isLoading={loading}
-                        />
-                      )}
-                      {(isForenkla || isAutomatisk) && (
-                        <TestFormForenklaList
-                          testregel={activeTest.testregel}
-                          resultater={activeTest.testResultList}
-                          showHelpText={true}
-                          onResultat={handleUpdateResult}
-                          slettTestelement={handleSlettTestelement}
-                          isLoading={false}
-                          isDemoApp={false}
-                        />
-                      )}
-                      <TestlabDivider />
-                      <div className="testregel-form-button-wrapper">
-                        <div className="testregel-form-buttons">
-                          <Button
-                            variant={ButtonVariant.Outline}
-                            onClick={leggTilFlereTestelementer}
-                          >
-                            Legg til flere testelementer
-                          </Button>
-                          <Button onClick={onClickSave}>Lagre og lukk</Button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-              </div>
-            );
-          })}
+          {activeTestregelOverviewElement(activeTest) && (
+            <LoeysingTestForm
+              activeTest={activeTest}
+              isManuell={isManuell}
+              isForenkla={isForenkla}
+              isAutomatisk={isAutomatisk}
+              showHelpText={showHelpText}
+              onToggleHelpText={onToggleHelpText}
+              loading={loading}
+              onResultat={handleUpdateResult}
+              onSlettTestelement={handleSlettTestelement}
+              leggTilFlereTestelementer={leggTilFlereTestelementer}
+              onClickSave={onClickSave}
+              testregelListLength={testregelList.length}
+              activeResult={activeResult}
+            />
+          )}
+          <TestOverviewResultList onSetActiveResult={handleSetActiveResult} />
         </div>
         <AlertModal
           ref={alertRef}
@@ -242,4 +166,8 @@ const LoeysingTestContent = memo(
   }
 );
 
+function activeTestregelOverviewElement(activeTest: ActiveTest | undefined) {
+  if (!activeTest) return false;
+  return activeTest && activeTest.testResultList.length > 0;
+}
 export default LoeysingTestContent;

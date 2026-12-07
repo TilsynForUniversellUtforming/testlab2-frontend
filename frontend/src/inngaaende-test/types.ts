@@ -31,6 +31,7 @@ export type PageType = {
   sideId: number;
   pageType: string;
   url: string;
+  sideNr: number;
 };
 
 export type ActiveTest = {
