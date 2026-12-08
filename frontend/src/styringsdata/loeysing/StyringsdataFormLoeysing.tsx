@@ -10,7 +10,9 @@ import { createOptionsFromLiteral } from '@common/util/stringutils';
 import { isDefined } from '@common/util/validationUtils';
 import {
   Button,
+  Card,
   Details,
+  Divider,
   ErrorSummary,
   Heading,
   Paragraph,
@@ -29,6 +31,7 @@ import {
   ResultatKlage,
   StyringsdataLoaderData,
   StyringsdataLoeysing,
+  StyringsdataKontrollStatus,
 } from '../types';
 import { styringsdataValidationSchema } from './styringsdataValidationSchema';
 
@@ -123,22 +126,23 @@ const StyringsdataFormLoeysing = () => {
 
   const submit = useSubmit();
 
-  const formMethods = useForm<StyringsdataLoeysing>({
-    defaultValues: {
-      id: styringsdata?.id ?? undefined,
-      kontrollId: kontrollId,
-      loeysingId: loeysingId,
-      reaksjon: styringsdata?.reaksjon ?? 'ingen-reaksjon',
-      paaleggReaksjon: styringsdata?.paaleggReaksjon ?? 'ingen-reaksjon',
-      paaleggKlageReaksjon:
-        styringsdata?.paaleggKlageReaksjon ?? 'ingen-reaksjon',
-      botReaksjon: styringsdata?.botReaksjon ?? 'ingen-reaksjon',
-      botKlageReaksjon: styringsdata?.botKlageReaksjon ?? 'ingen-reaksjon',
-      ...styringsdata,
-    },
-    mode: 'onBlur',
-    resolver: zodResolver(styringsdataValidationSchema),
-  });
+   const formMethods = useForm<StyringsdataLoeysing>({
+     defaultValues: {
+       id: styringsdata?.id ?? undefined,
+       type: 'loeysing',
+       kontrollId: kontrollId,
+       loeysingId: loeysingId,
+       reaksjon: styringsdata?.reaksjon ?? 'ingen-reaksjon',
+       paaleggReaksjon: styringsdata?.paaleggReaksjon ?? 'ingen-reaksjon',
+       paaleggKlageReaksjon:
+         styringsdata?.paaleggKlageReaksjon ?? 'ingen-reaksjon',
+       botReaksjon: styringsdata?.botReaksjon ?? 'ingen-reaksjon',
+       botKlageReaksjon: styringsdata?.botKlageReaksjon ?? 'ingen-reaksjon',
+       ...styringsdata,
+     },
+     mode: 'onBlur',
+     resolver: zodResolver(styringsdataValidationSchema),
+   });
 
   const { watch, formState, setValue } = formMethods;
 
@@ -189,13 +193,13 @@ const StyringsdataFormLoeysing = () => {
           <Tag data-color="second">{kontrollTittel}</Tag>
           <Tag data-color="second">{verksemdNamn}</Tag>
         </div>
-        {arkivreferanse && <Tag>{arkivreferanse}</Tag>}
-        <TestlabForm<StyringsdataLoeysing>
-          formMethods={formMethods}
-          onSubmit={onSubmit}
-          className={classes.styringsdataForm}
-          hasRequiredFields
-        >
+         {arkivreferanse && <Tag>{arkivreferanse}</Tag>}
+         <TestlabForm<StyringsdataLoeysing>
+           formMethods={formMethods as any}
+           onSubmit={onSubmit}
+           className={classes.styringsdataForm}
+           hasRequiredFields
+         >
           <input type="hidden" {...register('id' as const)} />
           <TestlabFormInput<StyringsdataLoeysing>
             label="Ansvarleg"
@@ -208,29 +212,119 @@ const StyringsdataFormLoeysing = () => {
             type="date"
             required
           />
-          <TestlabFormInput<StyringsdataLoeysing>
-            label="Frist for gjennomføring"
-            name="frist"
-            type="date"
-            required
-          />
-          <Heading level={3} data-size="sm">
-            Saksbehandling
-          </Heading>
-          <Paragraph data-size="sm">
-            Ansvarleg for kontrollen kan redigera og leggja til aktivitetar i
-            samband med kontroll av denne løysinga.
-            <br />
-            Desse felta triggar inga handling, det er berre for intern oversikt.
-            Dialog med part går føre seg i andre kanalar.
-          </Paragraph>
-          <TestlabFormSelect<StyringsdataLoeysing>
-            label="Aktivitet"
-            description="Er det forventet å bruke reaksjoner til denne løsningen?"
-            options={reaksjonOptions}
-            name="reaksjon"
-            radio
-          />
+           <TestlabFormInput<StyringsdataLoeysing>
+             label="Frist for gjennomføring"
+             name="frist"
+             type="date"
+             required
+           />
+           <Card color="second">
+             <Heading>
+               <div
+                 style={{
+                   display: 'flex',
+                   justifyContent: 'space-between',
+                   alignItems: 'center',
+                 }}
+               >
+                 <Heading level={2} data-size="xs">
+                   Rapport
+                 </Heading>
+               </div>
+             </Heading>
+             <Divider color="subtle" />
+             <Paragraph>
+               <TestlabFormInput<StyringsdataLoeysing>
+                 label="Foreløpig rapport sendt"
+                 name="foerebelsRapportSendtDato"
+                 type="date"
+               />
+               <TestlabFormInput<StyringsdataLoeysing>
+                 label="Svar på rapport mottatt"
+                 name="svarFoerebelsRapportDato"
+                 type="date"
+               />
+               <TestlabFormInput<StyringsdataLoeysing>
+                 label="Endelig rapport dato"
+                 name="endeligRapportDato"
+                 type="date"
+               />
+             </Paragraph>
+           </Card>
+           <Card color="second">
+             <Heading>
+               <div
+                 style={{
+                   display: 'flex',
+                   justifyContent: 'space-between',
+                   alignItems: 'center',
+                 }}
+               >
+                 <Heading level={2} data-size="xs">
+                   Avslutning
+                 </Heading>
+               </div>
+             </Heading>
+             <Divider color="subtle" />
+             <Paragraph>
+               <TestlabFormInput<StyringsdataLoeysing>
+                 label="Kontroll avsluttet dato"
+                 name="kontrollAvsluttaDato"
+                 type="date"
+               />
+               <TestlabFormInput<StyringsdataLoeysing>
+                 label="Publiser resultater/rapport"
+                 name="rapportPublisertDato"
+                 type="date"
+               />
+               <TestlabFormInput<StyringsdataLoeysing>
+                 label="Dato for publisering av resultater"
+                 name="varselSendtDato"
+                 type="date"
+               />
+               <TestlabFormSelect<StyringsdataLoeysing>
+                 label="Status"
+                 options={createOptionsFromLiteral<StyringsdataKontrollStatus>([
+                   'planlagt',
+                   'paagar',
+                   'avslutta',
+                   'ikkje-aktuell',
+                   'forsinka',
+                 ])}
+                 name="status"
+               />
+             </Paragraph>
+            </Card>
+            <Card color="second">
+              <Heading>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Heading level={2} data-size="xs">
+                    Saksbehandling
+                  </Heading>
+                </div>
+              </Heading>
+              <Divider color="subtle" />
+              <Paragraph>
+                <Paragraph data-size="sm">
+                  Ansvarleg for kontrollen kan redigera og leggja til aktivitetar i
+                  samband med kontroll av denne løysinga.
+                  <br />
+                  Desse felta triggar inga handling, det er berre for intern oversikt.
+                  Dialog med part går føre seg i andre kanalar.
+                </Paragraph>
+           <TestlabFormSelect<StyringsdataLoeysing>
+             label="Aktivitet"
+             description="Er det forventet å bruke reaksjoner til denne løsningen?"
+             options={reaksjonOptions}
+             name="reaksjon"
+             radio
+           />
           {reaksjon === 'reaksjon' && (
             <Details color="first">
                 <Details.Summary>Pålegg</Details.Summary>
@@ -379,10 +473,12 @@ const StyringsdataFormLoeysing = () => {
                     </ErrorSummary.Link>
                   </ErrorSummary.Item>
                 )}
-              </ErrorSummary.List>
-            </ErrorSummary>
-          )}
-          <div className={classes.buttons}>
+               </ErrorSummary.List>
+             </ErrorSummary>
+           )}
+              </Paragraph>
+            </Card>
+           <div className={classes.buttons}>
             <TestlabLinkButton
               variant={ButtonVariant.Outline}
               route={TEST}

@@ -80,29 +80,39 @@ sealed class Styringsdata {
     }
   }
 
-  data class Kontroll(
-      override val id: Int?,
-      override val kontrollId: Int,
-      override val ansvarleg: String,
-      override val oppretta: LocalDate?,
-      override val frist: LocalDate?,
-      override val sistLagra: Instant?,
-      val varselSendtDato: LocalDate?,
-      val status: StyringsdataKontrollStatus?,
-      val foerebelsRapportSendtDato: LocalDate?,
-      val svarFoerebelsRapportDato: LocalDate?,
-      val endeligRapportDato: LocalDate?,
-      val kontrollAvsluttaDato: LocalDate?,
-      val rapportPublisertDato: LocalDate?,
-  ) : Styringsdata() {
-    enum class StyringsdataKontrollStatus {
-      @JsonProperty("planlagt") planlagt,
-      @JsonProperty("paagar") paagar,
-      @JsonProperty("avslutta") avslutta,
-      @JsonProperty("ikkje-aktuell") ikkjeAktuell,
-      @JsonProperty("forsinka") forsinka,
+    data class Kontroll(
+        override val id: Int?,
+        override val kontrollId: Int,
+        override val ansvarleg: String,
+        override val oppretta: LocalDate?,
+        override val frist: LocalDate?,
+        override val sistLagra: Instant?,
+        val varselSendtDato: LocalDate?,
+        val status: StyringsdataKontrollStatus?,
+        val foerebelsRapportSendtDato: LocalDate?,
+        val svarFoerebelsRapportDato: LocalDate?,
+        val endeligRapportDato: LocalDate?,
+        val kontrollAvsluttaDato: LocalDate?,
+        val rapportPublisertDato: LocalDate?,
+        val loeysingId: Int? = null,
+        val reaksjon: Reaksjonstype? = null,
+        val paaleggReaksjon: Reaksjonstype? = null,
+        val paaleggKlageReaksjon: Reaksjonstype? = null,
+        val botReaksjon: Reaksjonstype? = null,
+        val botKlageReaksjon: Reaksjonstype? = null,
+        val paaleggId: Int? = null,
+        val paaleggKlageId: Int? = null,
+        val botId: Int? = null,
+        val botKlageId: Int? = null,
+    ) : Styringsdata() {
+      enum class StyringsdataKontrollStatus {
+        @JsonProperty("planlagt") planlagt,
+        @JsonProperty("paagar") paagar,
+        @JsonProperty("avslutta") avslutta,
+        @JsonProperty("ikkje-aktuell") ikkjeAktuell,
+        @JsonProperty("forsinka") forsinka,
+      }
     }
-  }
 }
 
 enum class StyringsdataType {
@@ -127,16 +137,25 @@ data class StyringsdataListElement(
     override val oppretta: LocalDate,
     override val frist: LocalDate,
     override val sistLagra: Instant,
-    val loeysingId: Int,
-    val reaksjon: Reaksjonstype,
-    val paaleggReaksjon: Reaksjonstype,
-    val paaleggKlageReaksjon: Reaksjonstype,
-    val botReaksjon: Reaksjonstype,
-    val botKlageReaksjon: Reaksjonstype,
-    val paaleggId: Int?,
-    val paaleggKlageId: Int?,
-    val botId: Int?,
-    val botKlageId: Int?,
+    // Kontroll-specific date fields
+    val varselSendtDato: LocalDate? = null,
+    val status: Kontroll.StyringsdataKontrollStatus? = null,
+    val foerebelsRapportSendtDato: LocalDate? = null,
+    val svarFoerebelsRapportDato: LocalDate? = null,
+    val endeligRapportDato: LocalDate? = null,
+    val kontrollAvsluttaDato: LocalDate? = null,
+    val rapportPublisertDato: LocalDate? = null,
+    // Loeysing-specific fields
+    val loeysingId: Int? = null,
+    val reaksjon: Reaksjonstype? = null,
+    val paaleggReaksjon: Reaksjonstype? = null,
+    val paaleggKlageReaksjon: Reaksjonstype? = null,
+    val botReaksjon: Reaksjonstype? = null,
+    val botKlageReaksjon: Reaksjonstype? = null,
+    val paaleggId: Int? = null,
+    val paaleggKlageId: Int? = null,
+    val botId: Int? = null,
+    val botKlageId: Int? = null,
 ) : Styringsdata() {
   val isPaalegg: Boolean
     get() = paaleggReaksjon == Reaksjonstype.reaksjon

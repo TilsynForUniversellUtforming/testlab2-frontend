@@ -51,15 +51,25 @@ export type StyringsdataKontroll = {
   type: StyringsdataType;
   kontrollId: number;
   ansvarleg: string;
-  oppretta: string;
-  frist: string;
-  varselSendtDato: string;
-  status: StyringsdataKontrollStatus;
-  foerebelsRapportSendtDato: string;
-  svarFoerebelsRapportDato: string;
-  endeligRapportDato: string;
-  kontrollAvsluttaDato: string;
-  rapportPublisertDato: string;
+  oppretta?: string | null;
+  frist?: string | null;
+  varselSendtDato?: string | null;
+  status?: StyringsdataKontrollStatus | null;
+  foerebelsRapportSendtDato?: string | null;
+  svarFoerebelsRapportDato?: string | null;
+  endeligRapportDato?: string | null;
+  kontrollAvsluttaDato?: string | null;
+  rapportPublisertDato?: string | null;
+  reaksjon: ReaksjonsType;
+  paaleggReaksjon?: ReaksjonsType | null;
+  paaleggKlageReaksjon?: ReaksjonsType | null;
+  botReaksjon?: ReaksjonsType | null;
+  botKlageReaksjon?: ReaksjonsType | null;
+  paalegg?: Paalegg | null;
+  paaleggKlage?: Klage | null;
+  bot?: Bot | null;
+  botKlage?: Klage | null;
+  sistLagra?: string;
 };
 
 export type StyringsdataLoeysing = {
@@ -70,6 +80,13 @@ export type StyringsdataLoeysing = {
   ansvarleg: string;
   oppretta?: string | null;
   frist?: string | null;
+  varselSendtDato?: string | null;
+  status?: StyringsdataKontrollStatus | null;
+  foerebelsRapportSendtDato?: string | null;
+  svarFoerebelsRapportDato?: string | null;
+  endeligRapportDato?: string | null;
+  kontrollAvsluttaDato?: string | null;
+  rapportPublisertDato?: string | null;
   reaksjon: ReaksjonsType;
   paaleggReaksjon?: ReaksjonsType | null;
   paaleggKlageReaksjon?: ReaksjonsType | null;
