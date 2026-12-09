@@ -16,10 +16,12 @@ import {
 } from './StyringsdataRoutes.loader';
 import { StyringsdataKontroll, StyringsdataLoeysing } from './types';
 import StyringsdataList from './list/StyringsdataList';
+import sakerImg from '../assets/saker.svg';
 
 export const STYRINGSDATA_ROOT: AppRoute = {
   navn: 'Styringsdata',
   path: 'styringsdata',
+  imgSrc: sakerImg,
 };
 
 export const STYRINGSDATA_KONTROLL_ROOT: AppRoute = {

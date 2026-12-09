@@ -23,7 +23,7 @@ import {
 import { KRAV_LIST, KravRoutes } from './krav/KravRoutes';
 import Oversikt from './oversikt/Oversikt';
 import { RESULTAT_ROOT, ResultRoutes } from './resultat/ResultatRoutes';
-import { StyringsdataRoutes } from './styringsdata/StyringsdataRoutes';
+import { STYRINGSDATA_ROOT, StyringsdataRoutes } from './styringsdata/StyringsdataRoutes';
 import { UTVAL_ROOT, UtvalRoutes } from './utval/UtvalRoutes';
 
 export const ROOT: AppRoute = {
@@ -73,6 +73,7 @@ export const saksbehandling: AppRoute[] = [
   MINE_KONTROLLER,
   KONTROLL_LISTE,
   MAALING_ROOT,
+  STYRINGSDATA_ROOT,
 ];
 
 export const testing: AppRoute[] = [MINE_TESTAR, RESULTAT_ROOT];
