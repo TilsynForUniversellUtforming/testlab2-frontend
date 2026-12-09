@@ -13,6 +13,7 @@ import {
   Details,
   Divider,
   ErrorSummary,
+  Fieldset,
   Heading,
   Paragraph,
   Tag,
@@ -194,7 +195,7 @@ const StyringsdataFormKontroll = () => {
               </div>
             </Heading>
             <Divider color="subtle" />
-            <Paragraph>
+            <Fieldset>
               <input type="hidden" {...register('id' as const)} />
               <TestlabFormInput<StyringsdataKontroll>
                 label="Ansvarleg"
@@ -227,7 +228,7 @@ const StyringsdataFormKontroll = () => {
                 name="varselSendtDato"
                 type="date"
               />
-            </Paragraph>
+            </Fieldset>
           </Card>
           <Card color="second">
             <Heading>
@@ -244,7 +245,7 @@ const StyringsdataFormKontroll = () => {
               </div>
             </Heading>
             <Divider color="subtle" />
-            <Paragraph>
+            <Fieldset>
               <TestlabFormInput<StyringsdataKontroll>
                 label="Foreløpig rapport sendt"
                 name="foerebelsRapportSendtDato"
@@ -260,7 +261,7 @@ const StyringsdataFormKontroll = () => {
                 name="svarFoerebelsRapportDato"
                 type="date"
               />
-            </Paragraph>
+            </Fieldset>
           </Card>
           <Card color="second">
             <Heading>
@@ -277,7 +278,7 @@ const StyringsdataFormKontroll = () => {
               </div>
             </Heading>
             <Divider color="subtle" />
-            <Paragraph>
+            <Fieldset>
               <TestlabFormInput<StyringsdataKontroll>
                 label="Kontroll avsluttet dato"
                 name="endeligRapportDato"
@@ -293,7 +294,7 @@ const StyringsdataFormKontroll = () => {
                 name="rapportPublisertDato"
                 type="date"
               />
-             </Paragraph>
+             </Fieldset>
            </Card>
            <Card color="second">
              <Heading>
@@ -310,7 +311,7 @@ const StyringsdataFormKontroll = () => {
                </div>
              </Heading>
              <Divider color="subtle" />
-             <Paragraph>
+             <Fieldset>
                <TestlabFormSelect<StyringsdataKontroll>
                  label="Aktivitet"
                  description="Er det forventet å bruke reaksjoner til denne løsningen?"
@@ -469,7 +470,7 @@ const StyringsdataFormKontroll = () => {
                    </ErrorSummary.List>
                  </ErrorSummary>
                )}
-             </Paragraph>
+             </Fieldset>
            </Card>
            <div className={classes.buttons}>
              <TestlabLinkButton

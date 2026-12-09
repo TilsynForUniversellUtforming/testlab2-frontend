@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
+import no.uutilsynet.testlab2frontendserver.styringsdata.Styringsdata.Kontroll.StyringsdataKontrollStatus
 import java.time.Instant
 import java.time.LocalDate
 
@@ -28,6 +29,13 @@ sealed class Styringsdata {
       @field:NotNull override val oppretta: LocalDate,
       @field:NotNull override val frist: LocalDate,
       override val sistLagra: Instant?,
+      val varselSendtDato: LocalDate?,
+      val status: StyringsdataKontrollStatus?,
+      val foerebelsRapportSendtDato: LocalDate?,
+      val svarFoerebelsRapportDato: LocalDate?,
+      val endeligRapportDato: LocalDate?,
+      val kontrollAvsluttaDato: LocalDate?,
+      val rapportPublisertDato: LocalDate?,
       @field:NotNull val loeysingId: Int,
       @field:NotNull val reaksjon: Reaksjonstype,
       @field:NotNull val paaleggReaksjon: Reaksjonstype,
@@ -153,9 +161,13 @@ data class StyringsdataListElement(
     val botReaksjon: Reaksjonstype? = null,
     val botKlageReaksjon: Reaksjonstype? = null,
     val paaleggId: Int? = null,
+    val paalegg: Loeysing.Paalegg? = null,
     val paaleggKlageId: Int? = null,
+    val paaleggKlage: Loeysing.Klage? = null,
     val botId: Int? = null,
+    val bot: Loeysing.Bot? = null,
     val botKlageId: Int? = null,
+    val botKlage: Loeysing.Klage? = null,
 ) : Styringsdata() {
   val isPaalegg: Boolean
     get() = paaleggReaksjon == Reaksjonstype.reaksjon

@@ -17,6 +17,15 @@ export type StyringsdataKontrollStatus =
   | 'ikkje-aktuell'
   | 'forsinka';
 
+export enum StyringsdataEnum {
+  'planlagt' = 'Planlagt',
+  'paagar' = 'Pågår',
+  'avslutta' = 'Avslutta',
+  'ikkje-aktuell' = 'Ikke aktuell',
+  'forsinka' = 'Forsinka',
+}
+
+
 export type Paalegg = {
   id?: number;
   vedtakDato?: string | null;
@@ -106,15 +115,16 @@ export type StyringsdataListElement = {
   ansvarleg: string;
   oppretta: string;
   frist: string;
+  status?: StyringsdataKontrollStatus | null;
   reaksjon: ReaksjonsType;
-  paaleggReaksjon: ReaksjonsType;
-  paaleggKlageReaksjon: ReaksjonsType;
-  botReaksjon: ReaksjonsType;
-  botKlageReaksjon: ReaksjonsType;
-  paaleggId?: number;
-  paaleggKlageId?: number;
-  botId?: number;
-  botKlageId?: number;
+  paaleggReaksjon?: ReaksjonsType | null;
+  paaleggKlageReaksjon?: ReaksjonsType | null;
+  botReaksjon?: ReaksjonsType | null;
+  botKlageReaksjon?: ReaksjonsType | null;
+  paalegg?: Paalegg | null;
+  paaleggKlage?: Klage | null;
+  bot?: Bot | null;
+  botKlage?: Klage | null;
   sistLagra?: string;
   isPaalegg: boolean;
   isBot: boolean;

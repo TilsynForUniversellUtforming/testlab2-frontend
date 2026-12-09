@@ -79,6 +79,7 @@ export const testing: AppRoute[] = [MINE_TESTAR, RESULTAT_ROOT];
 
 export const anna: AppRoute[] = [DISKUSJON_ROOT, KONKURRANSE_ROOT];
 
+
 export const AppRoutes: RouteObject = {
   element: <AppContainer />,
   errorElement: <AppErrorBoundary />,
