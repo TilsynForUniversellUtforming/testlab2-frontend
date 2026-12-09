@@ -27,11 +27,12 @@ const StyringsdataLinkButton = ({
     : '';
 
   const text = styringsdataId ? 'Endre styringsdata' : 'Legg til styringsdata';
-  return (
-    <Link to={`../../styringsdata/${kontrollId}${styringsdataParam}`}>
-      <Button data-size={ButtonSize.Small}>{text}</Button>
-    </Link>
-  );
+  // return (
+  //   <Link to={`../../styringsdata/${kontrollId}${styringsdataParam}`}>
+  //     <Button data-size={ButtonSize.Small}>{text}</Button>
+  //   </Link>
+  // );
+  return <span>Styringsdata</span>
 };
 
 const KontrollList = () => {
@@ -85,11 +86,8 @@ const KontrollList = () => {
             <Table.HeaderCell>Tittel</Table.HeaderCell>
             <Table.HeaderCell>Virksomhet</Table.HeaderCell>
             <Table.HeaderCell>Ansvarlig</Table.HeaderCell>
-            <Table.HeaderCell>Frister</Table.HeaderCell>
             <Table.HeaderCell>Progresjon</Table.HeaderCell>
-            <Table.HeaderCell>Merknad</Table.HeaderCell>
             <Table.HeaderCell>Testtype</Table.HeaderCell>
-            <Table.HeaderCell>Styringsdata</Table.HeaderCell>
           </Table.Row>
         </Table.Head>
         <Table.Body>
@@ -115,19 +113,8 @@ const KontrollList = () => {
                   {getNameOrReturnString(kontroll.saksbehandler, saksbehandler)}
                 </Table.Cell>
                 <Table.Cell></Table.Cell>
-                <Table.Cell></Table.Cell>
-                <Table.Cell>
-                  <Button variant="tertiary">Ny merknad</Button>
-                </Table.Cell>
                 <Table.Cell>
                   {sanitizeEnumLabel(kontroll.kontrolltype)}
-                </Table.Cell>
-                <Table.Cell>
-                  {' '}
-                  <StyringsdataLinkButton
-                    kontrollId={kontroll.id}
-                    styringsdataId={kontroll.styringsdataId}
-                  />
                 </Table.Cell>
               </Table.Row>
             ))}

@@ -125,7 +125,7 @@ const StyringsdataFormLoeysing = () => {
   const saksbehandlerOptions =
     saksbehandler?.map((s) => ({
       label: s.name,
-      value: s.email,
+      value: s.name,
     })) ?? [];
 
   const kontrollId = getIdFromParams(kontrollIdParam);

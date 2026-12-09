@@ -1,4 +1,5 @@
 import {
+  ReaksjonsType,
   StyringsdataEnum, StyringsdataKontrollStatus,
   StyringsdataListElement,
   StyringsdataResult,
@@ -13,14 +14,13 @@ const StyringsdataList = () => {
 
   const data = useLoaderData() as StyringsdataListElement[];
 
-console.log("StyringsdataList) data", data);
 
 return (<>
   <div>Velg ein kontroll for å vise styringsdata</div>
   <TestlabTable
     data={data}
     defaultColumns={columDefinitions()}
-    hasHeader={false}
+    hasHeader={true}
   />
 </>);
 
@@ -31,12 +31,8 @@ function columDefinitions(
 ): Array<ColumnDef<StyringsdataListElement>> {
   return [
     {
-      header: 'Kontroll',
-      accessorKey: 'kontrollId',
-    },
-    {
       header: 'Løysing',
-      accessorKey: 'loeysingId',
+      accessorKey: 'loeysing.namn',
     },
     {
       header: 'Status',
@@ -52,8 +48,13 @@ function columDefinitions(
       accessorKey: 'frist',
     },
     {
+      header: 'Score',
+      accessorKey: 'score',
+    },
+    {
+      id: 'reaksjon',
       header: 'Reaksjon',
-      accessorKey: 'reaksjon',
+      cell: (info) => mapReaksjonType(info.row.original.reaksjon),
     },
     {
       id: 'reaksjonType',
@@ -102,5 +103,12 @@ function getReaksjon(styringsdataElement: StyringsdataListElement): string | und
     }
   }
   return undefined;
+}
+
+function mapReaksjonType(reakson: ReaksjonsType): string  {
+  if(reakson == 'ingen-reaksjon') {
+    return 'Nei';
+  }
+  return 'Ja';
 }
 export default StyringsdataList;

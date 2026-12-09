@@ -1,3 +1,5 @@
+import { Loeysing } from '@loeysingar/api/types';
+
 export type ResultatKlage =
   | 'stadfesta'
   | 'delvis-omgjort'
@@ -112,6 +114,7 @@ export type StyringsdataListElement = {
   id: number;
   kontrollId: number;
   loeysingId: number;
+  loeysing?:Loeysing;
   ansvarleg: string;
   oppretta: string;
   frist: string;
@@ -126,6 +129,7 @@ export type StyringsdataListElement = {
   bot?: Bot | null;
   botKlage?: Klage | null;
   sistLagra?: string;
+  score?: number;
   isPaalegg: boolean;
   isBot: boolean;
 };

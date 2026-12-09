@@ -119,19 +119,14 @@ class StyringsdataResource(
             error(it)
           }
 
-
-    @GetMapping("list")
-    fun getAllStyringsdata(): List<StyringsdataListElement> =
-        runCatching {
-           restTemplate.getList<StyringsdataListElement>("$styringsdataUrl/list")
-        }
-            .getOrElse {
-                logger.error("Hent styringsdata feila", it)
-                error(it)
-            }
+  @GetMapping("list")
+  fun getAllStyringsdata(): List<StyringsdataListElement> =
+      runCatching { restTemplate.getList<StyringsdataListElement>("$styringsdataUrl/list") }
+          .getOrElse {
+            logger.error("Hent styringsdata feila", it)
+            error(it)
+          }
 }
-
-
 
 data class StyringsdataResult(
     val styringsdataKontrollId: Int?,

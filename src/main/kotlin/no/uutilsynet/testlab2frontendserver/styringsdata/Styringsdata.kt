@@ -6,9 +6,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
-import no.uutilsynet.testlab2frontendserver.styringsdata.Styringsdata.Kontroll.StyringsdataKontrollStatus
 import java.time.Instant
 import java.time.LocalDate
+import no.uutilsynet.testlab2frontendserver.styringsdata.Styringsdata.Kontroll.StyringsdataKontrollStatus
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 @JsonSubTypes(
@@ -88,39 +88,39 @@ sealed class Styringsdata {
     }
   }
 
-    data class Kontroll(
-        override val id: Int?,
-        override val kontrollId: Int,
-        override val ansvarleg: String,
-        override val oppretta: LocalDate?,
-        override val frist: LocalDate?,
-        override val sistLagra: Instant?,
-        val varselSendtDato: LocalDate?,
-        val status: StyringsdataKontrollStatus?,
-        val foerebelsRapportSendtDato: LocalDate?,
-        val svarFoerebelsRapportDato: LocalDate?,
-        val endeligRapportDato: LocalDate?,
-        val kontrollAvsluttaDato: LocalDate?,
-        val rapportPublisertDato: LocalDate?,
-        val loeysingId: Int? = null,
-        val reaksjon: Reaksjonstype? = null,
-        val paaleggReaksjon: Reaksjonstype? = null,
-        val paaleggKlageReaksjon: Reaksjonstype? = null,
-        val botReaksjon: Reaksjonstype? = null,
-        val botKlageReaksjon: Reaksjonstype? = null,
-        val paaleggId: Int? = null,
-        val paaleggKlageId: Int? = null,
-        val botId: Int? = null,
-        val botKlageId: Int? = null,
-    ) : Styringsdata() {
-      enum class StyringsdataKontrollStatus {
-        @JsonProperty("planlagt") planlagt,
-        @JsonProperty("paagar") paagar,
-        @JsonProperty("avslutta") avslutta,
-        @JsonProperty("ikkje-aktuell") ikkjeAktuell,
-        @JsonProperty("forsinka") forsinka,
-      }
+  data class Kontroll(
+      override val id: Int?,
+      override val kontrollId: Int,
+      override val ansvarleg: String,
+      override val oppretta: LocalDate?,
+      override val frist: LocalDate?,
+      override val sistLagra: Instant?,
+      val varselSendtDato: LocalDate?,
+      val status: StyringsdataKontrollStatus?,
+      val foerebelsRapportSendtDato: LocalDate?,
+      val svarFoerebelsRapportDato: LocalDate?,
+      val endeligRapportDato: LocalDate?,
+      val kontrollAvsluttaDato: LocalDate?,
+      val rapportPublisertDato: LocalDate?,
+      val loeysingId: Int? = null,
+      val reaksjon: Reaksjonstype? = null,
+      val paaleggReaksjon: Reaksjonstype? = null,
+      val paaleggKlageReaksjon: Reaksjonstype? = null,
+      val botReaksjon: Reaksjonstype? = null,
+      val botKlageReaksjon: Reaksjonstype? = null,
+      val paaleggId: Int? = null,
+      val paaleggKlageId: Int? = null,
+      val botId: Int? = null,
+      val botKlageId: Int? = null,
+  ) : Styringsdata() {
+    enum class StyringsdataKontrollStatus {
+      @JsonProperty("planlagt") planlagt,
+      @JsonProperty("paagar") paagar,
+      @JsonProperty("avslutta") avslutta,
+      @JsonProperty("ikkje-aktuell") ikkjeAktuell,
+      @JsonProperty("forsinka") forsinka,
     }
+  }
 }
 
 enum class StyringsdataType {
@@ -155,6 +155,7 @@ data class StyringsdataListElement(
     val rapportPublisertDato: LocalDate? = null,
     // Loeysing-specific fields
     val loeysingId: Int? = null,
+    val loeysing: no.uutilsynet.testlab2frontendserver.maalinger.dto.Loeysing? = null,
     val reaksjon: Reaksjonstype? = null,
     val paaleggReaksjon: Reaksjonstype? = null,
     val paaleggKlageReaksjon: Reaksjonstype? = null,
@@ -168,6 +169,7 @@ data class StyringsdataListElement(
     val bot: Loeysing.Bot? = null,
     val botKlageId: Int? = null,
     val botKlage: Loeysing.Klage? = null,
+    val score: Double? = null,
 ) : Styringsdata() {
   val isPaalegg: Boolean
     get() = paaleggReaksjon == Reaksjonstype.reaksjon
