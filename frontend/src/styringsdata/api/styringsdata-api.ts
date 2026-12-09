@@ -108,3 +108,9 @@ export const createStyringsdataKontroll = async (
     }
     return responseWithLogErrors(response, 'Kunne ikkje opprette styringsdata');
   });
+
+export const fetchAllStyringsdata = async (): Promise<Response> => {
+  return await fetchWithErrorHandling(`${styringsdataApiBaseUrl}/list`, {
+    method: 'GET',
+  })
+}

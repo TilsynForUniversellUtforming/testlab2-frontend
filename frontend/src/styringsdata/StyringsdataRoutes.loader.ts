@@ -5,16 +5,15 @@ import { LoaderFunctionArgs } from 'react-router';
 
 import { fetchKontroll } from '../kontroll/kontroll-api';
 import { Kontroll } from '../kontroll/types';
-import {
-  fetchStyringsdataKontroll,
-  fetchStyringsdataLoeysing,
-} from './api/styringsdata-api';
+import { fetchAllStyringsdata, fetchStyringsdataKontroll, fetchStyringsdataLoeysing, } from './api/styringsdata-api';
 import {
   StyringsdataKontroll,
   StyringsdataKontrollLoaderData,
   StyringsdataLoaderData,
   StyringsdataLoeysing,
+  StyringsdataResult,
 } from './types';
+
 
 export const styringsdataLoaderKontroll = async ({
   params,
@@ -24,17 +23,7 @@ export const styringsdataLoaderKontroll = async ({
 
   const url = new URL(request.url);
   const styringsdataParam = url.searchParams.get('styringsdataId');
-
-  const kontrollResponse = await fetchKontroll(kontrollId);
-
-  if (!kontrollResponse.ok) {
-    if (kontrollResponse.status === 404) {
-      throw new Error('Det finnes ikke en kontroll med id ' + kontrollId);
-    } else {
-      throw new Error('Klarte ikke å hente kontrollen.');
-    }
-  }
-  const kontroll: Kontroll = await kontrollResponse.json();
+  const kontroll = await getKontroll(kontrollId);
 
   let styringsdataKontroll: StyringsdataKontroll | undefined = undefined;
   if (isDefined(styringsdataParam)) {
@@ -60,16 +49,7 @@ export const styringsdataLoader = async ({
   const url = new URL(request.url);
   const styringsdataParam = url.searchParams.get('styringsdataId');
 
-  const kontrollResponse = await fetchKontroll(kontrollId);
-
-  if (!kontrollResponse.ok) {
-    if (kontrollResponse.status === 404) {
-      throw new Error('Det finnes ikke en kontroll med id ' + kontrollId);
-    } else {
-      throw new Error('Klarte ikke å hente kontrollen.');
-    }
-  }
-  const kontroll: Kontroll = await kontrollResponse.json();
+  const kontroll = await getKontroll(kontrollId);
 
   const loeysing = kontroll.utval?.loeysingar?.find((l) => l.id === loeysingId);
   let verksemdNamn = loeysing?.orgnummer ?? '';
@@ -94,3 +74,27 @@ export const styringsdataLoader = async ({
     verksemdNamn: verksemdNamn,
   };
 };
+
+async function getKontroll(kontrollId: number) {
+  const kontrollResponse = await fetchKontroll(kontrollId);
+
+  if (!kontrollResponse.ok) {
+    if (kontrollResponse.status === 404) {
+      throw new Error('Det finnes ikke en kontroll med id ' + kontrollId);
+    } else {
+      throw new Error('Klarte ikke å hente kontrollen.');
+    }
+  }
+  const kontroll: Kontroll = await kontrollResponse.json();
+  return kontroll;
+}
+
+export const getAllStyringsdata = async ():Promise<StyringsdataResult> => {
+  const styringsdataResponse = await fetchAllStyringsdata();
+
+  if (!styringsdataResponse.ok) {
+    throw new Error('Klarte ikke å hente styringsdata.');
+  }
+
+  return await styringsdataResponse.json();
+}

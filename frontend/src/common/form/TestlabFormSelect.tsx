@@ -93,6 +93,9 @@ const TestlabFormSelectCheckbox = <T extends object>(props:SelectProps<T> & {siz
         control={control}
         render={({ field: { onChange, value } }) => (
           <Select value={value ?? ''} onChange={onChange} id={name} data-size={size}>
+            <Select.Option value="" label="Velg ett alternativ" disabled>
+              Velg ett alternativ
+            </Select.Option>
             {options.map((o) => (
               <Select.Option
                 value={o.value}

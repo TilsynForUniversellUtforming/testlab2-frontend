@@ -10,8 +10,10 @@ import { createOptionsFromLiteral } from '@common/util/stringutils';
 import { isDefined } from '@common/util/validationUtils';
 import {
   Button,
+  Card,
   Details,
-  ErrorSummary,
+  Divider,
+  ErrorSummary, Fieldset,
   Heading,
   Paragraph,
   Tag,
@@ -29,8 +31,10 @@ import {
   ResultatKlage,
   StyringsdataLoaderData,
   StyringsdataLoeysing,
+  StyringsdataKontrollStatus,
 } from '../types';
 import { styringsdataValidationSchema } from './styringsdataValidationSchema';
+import useFetchSaksbehandler from '../../user/api/hooks';
 
 const reaksjonOptions = [
   { value: 'reaksjon', label: 'Ja' },
@@ -116,6 +120,14 @@ const StyringsdataFormLoeysing = () => {
 
   const { kontrollId: kontrollIdParam, loeysingId: loeysingIdParam } =
     useParams();
+
+  const { saksbehandler } = useFetchSaksbehandler();
+  const saksbehandlerOptions =
+    saksbehandler?.map((s) => ({
+      label: s.name,
+      value: s.name,
+    })) ?? [];
+
   const kontrollId = getIdFromParams(kontrollIdParam);
   const loeysingId = getIdFromParams(loeysingIdParam);
 
@@ -123,22 +135,24 @@ const StyringsdataFormLoeysing = () => {
 
   const submit = useSubmit();
 
-  const formMethods = useForm<StyringsdataLoeysing>({
-    defaultValues: {
-      id: styringsdata?.id ?? undefined,
-      kontrollId: kontrollId,
-      loeysingId: loeysingId,
-      reaksjon: styringsdata?.reaksjon ?? 'ingen-reaksjon',
-      paaleggReaksjon: styringsdata?.paaleggReaksjon ?? 'ingen-reaksjon',
-      paaleggKlageReaksjon:
-        styringsdata?.paaleggKlageReaksjon ?? 'ingen-reaksjon',
-      botReaksjon: styringsdata?.botReaksjon ?? 'ingen-reaksjon',
-      botKlageReaksjon: styringsdata?.botKlageReaksjon ?? 'ingen-reaksjon',
-      ...styringsdata,
-    },
-    mode: 'onBlur',
-    resolver: zodResolver(styringsdataValidationSchema),
-  });
+
+   const formMethods = useForm<StyringsdataLoeysing>({
+     defaultValues: {
+       id: styringsdata?.id ?? undefined,
+       type: 'loeysing',
+       kontrollId: kontrollId,
+       loeysingId: loeysingId,
+       reaksjon: styringsdata?.reaksjon ?? 'ingen-reaksjon',
+       paaleggReaksjon: styringsdata?.paaleggReaksjon ?? 'ingen-reaksjon',
+       paaleggKlageReaksjon:
+         styringsdata?.paaleggKlageReaksjon ?? 'ingen-reaksjon',
+       botReaksjon: styringsdata?.botReaksjon ?? 'ingen-reaksjon',
+       botKlageReaksjon: styringsdata?.botKlageReaksjon ?? 'ingen-reaksjon',
+       ...styringsdata,
+     },
+     mode: 'onBlur',
+     resolver: zodResolver(styringsdataValidationSchema),
+   });
 
   const { watch, formState, setValue } = formMethods;
 
@@ -191,17 +205,22 @@ const StyringsdataFormLoeysing = () => {
         </div>
         {arkivreferanse && <Tag>{arkivreferanse}</Tag>}
         <TestlabForm<StyringsdataLoeysing>
-          formMethods={formMethods}
+          formMethods={formMethods as any}
           onSubmit={onSubmit}
           className={classes.styringsdataForm}
           hasRequiredFields
         >
           <input type="hidden" {...register('id' as const)} />
-          <TestlabFormInput<StyringsdataLoeysing>
+
+          <TestlabFormSelect
             label="Ansvarleg"
+            className={classes.saksbehandler}
             name="ansvarleg"
+            id="ansvarleg"
+            options={saksbehandlerOptions}
             required
           />
+
           <TestlabFormInput<StyringsdataLoeysing>
             label="Oppretta"
             name="oppretta"
@@ -214,174 +233,269 @@ const StyringsdataFormLoeysing = () => {
             type="date"
             required
           />
-          <Heading level={3} data-size="sm">
-            Saksbehandling
-          </Heading>
-          <Paragraph data-size="sm">
-            Ansvarleg for kontrollen kan redigera og leggja til aktivitetar i
-            samband med kontroll av denne løysinga.
-            <br />
-            Desse felta triggar inga handling, det er berre for intern oversikt.
-            Dialog med part går føre seg i andre kanalar.
-          </Paragraph>
-          <TestlabFormSelect<StyringsdataLoeysing>
-            label="Aktivitet"
-            description="Er det forventet å bruke reaksjoner til denne løsningen?"
-            options={reaksjonOptions}
-            name="reaksjon"
-            radio
-          />
-          {reaksjon === 'reaksjon' && (
-            <Details color="first">
-                <Details.Summary>Pålegg</Details.Summary>
-                <Details.Content>
-                  <TestlabFormSelect
-                    options={reaksjonOptions}
-                    label="Skal det gis pålegg om retting"
-                    name="paaleggReaksjon"
-                    radio
-                  />
-                  {paaleggReaksjon === 'reaksjon' && (
-                    <>
-                      <input
-                        type="hidden"
-                        {...register('paalegg.id' as const)}
-                      />
-                      <TestlabFormInput<StyringsdataLoeysing>
-                        label="Pålegg vedtak dato"
-                        name="paalegg.vedtakDato"
-                        type="date"
-                      />
-                      <TestlabFormInput<StyringsdataLoeysing>
-                        label="Pålegg frist"
-                        name="paalegg.frist"
-                        type="date"
-                      />
-                      <ClearReaksjonButton
-                        field="paalegg"
-                        setValue={setValue}
-                      />
-                    </>
-                  )}
-                </Details.Content>
-                <Details.Summary >Pålegg klage</Details.Summary>
-                <Details.Content>
-                  <TestlabFormSelect
-                    options={reaksjonOptions}
-                    label="Er det klage på pålegg?"
-                    name="paaleggKlageReaksjon"
-                    radio
-                  />
-                  {paaleggKlageReaksjon === 'reaksjon' && (
-                    <>
-                      <KlageInputs klageType={'paalegg'} register={register} />
-                      <ClearReaksjonButton
-                        field="paaleggKlage"
-                        setValue={setValue}
-                      />
-                    </>
-                  )}
-                </Details.Content>
-                <Details.Summary >Bot</Details.Summary>
-                <Details.Content>
-                  <TestlabFormSelect
-                    options={reaksjonOptions}
-                    label="Skal det gis bot (tvangsmulkt)?"
-                    name="botReaksjon"
-                    radio
-                  />
-                  {botReaksjon === 'reaksjon' && (
-                    <>
-                      <input type="hidden" {...register('bot.id' as const)} />
-
-                      <TestlabFormInput<StyringsdataLoeysing>
-                        label="Bot (tvangsmulkt) beløp"
-                        name="bot.beloepDag"
-                      />
-                      <TestlabFormInput<StyringsdataLoeysing>
-                        label="Antall dager før økning"
-                        name="bot.oekingEtterDager"
-                      />
-                      <div className={classes.oekingType}>
+          <Card color="second">
+            <Heading>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <Heading level={2} data-size="xs">
+                  Rapport
+                </Heading>
+              </div>
+            </Heading>
+            <Divider color="subtle" />
+            <Fieldset>
+              <TestlabFormInput<StyringsdataLoeysing>
+                label="Foreløpig rapport sendt"
+                name="foerebelsRapportSendtDato"
+                type="date"
+              />
+              <TestlabFormInput<StyringsdataLoeysing>
+                label="Svar på rapport mottatt"
+                name="svarFoerebelsRapportDato"
+                type="date"
+              />
+              <TestlabFormInput<StyringsdataLoeysing>
+                label="Endelig rapport dato"
+                name="endeligRapportDato"
+                type="date"
+              />
+            </Fieldset>
+          </Card>
+          <Card color="second">
+            <Heading>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <Heading level={2} data-size="xs">
+                  Avslutning
+                </Heading>
+              </div>
+            </Heading>
+            <Divider color="subtle" />
+            <Fieldset>
+              <TestlabFormInput<StyringsdataLoeysing>
+                label="Kontroll avsluttet dato"
+                name="kontrollAvsluttaDato"
+                type="date"
+              />
+              <TestlabFormInput<StyringsdataLoeysing>
+                label="Publiser resultater/rapport"
+                name="rapportPublisertDato"
+                type="date"
+              />
+              <TestlabFormInput<StyringsdataLoeysing>
+                label="Dato for publisering av resultater"
+                name="varselSendtDato"
+                type="date"
+              />
+              <TestlabFormSelect<StyringsdataLoeysing>
+                label="Status"
+                options={createOptionsFromLiteral<StyringsdataKontrollStatus>([
+                  'planlagt',
+                  'paagar',
+                  'avslutta',
+                  'ikkje-aktuell',
+                  'forsinka',
+                ])}
+                name="status"
+              />
+            </Fieldset>
+          </Card>
+          <Card color="second">
+            <Heading>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <Heading level={2} data-size="xs">
+                  Saksbehandling
+                </Heading>
+              </div>
+            </Heading>
+            <Divider color="subtle" />
+            <Fieldset>
+              <Paragraph data-size="sm">
+                Ansvarleg for kontrollen kan redigera og leggja til aktivitetar
+                i samband med kontroll av denne løysinga.
+                <br />
+                Desse felta triggar inga handling, det er berre for intern
+                oversikt. Dialog med part går føre seg i andre kanalar.
+              </Paragraph>
+              <TestlabFormSelect<StyringsdataLoeysing>
+                label="Aktivitet"
+                description="Er det forventet å bruke reaksjoner til denne løsningen?"
+                options={reaksjonOptions}
+                name="reaksjon"
+                radio
+              />
+              {reaksjon === 'reaksjon' && (
+                <Details color="first">
+                  <Details.Summary>Pålegg</Details.Summary>
+                  <Details.Content>
+                    <TestlabFormSelect
+                      options={reaksjonOptions}
+                      label="Skal det gis pålegg om retting"
+                      name="paaleggReaksjon"
+                      radio
+                    />
+                    {paaleggReaksjon === 'reaksjon' && (
+                      <>
+                        <input
+                          type="hidden"
+                          {...register('paalegg.id' as const)}
+                        />
                         <TestlabFormInput<StyringsdataLoeysing>
-                          label="Økning pr dag"
-                          name="bot.oekingSats"
+                          label="Pålegg vedtak dato"
+                          name="paalegg.vedtakDato"
+                          type="date"
                         />
-                        <TestlabFormSelect<StyringsdataLoeysing>
-                          label={''}
-                          options={[
-                            { value: 'kroner', label: 'NOK' },
-                            { value: 'prosent', label: '%' },
-                          ]}
-                          name="bot.oekningType"
-                          radio
-                          radioInline
+                        <TestlabFormInput<StyringsdataLoeysing>
+                          label="Pålegg frist"
+                          name="paalegg.frist"
+                          type="date"
                         />
-                      </div>
-                      <TestlabFormInput<StyringsdataLoeysing>
-                        label="Når ble vedtak om bot iverksatt?"
-                        name="bot.vedtakDato"
-                        type="date"
-                      />
-                      <TestlabFormInput<StyringsdataLoeysing>
-                        label="Startdato for bot"
-                        name="bot.startDato"
-                        type="date"
-                      />
-                      <TestlabFormInput<StyringsdataLoeysing>
-                        label="Sluttdato for bot"
-                        name="bot.sluttDato"
-                        type="date"
-                      />
-                      <TestlabFormTextArea<StyringsdataLoeysing>
-                        label="Kommentar"
-                        name="bot.kommentar"
-                      />
-                      <ClearReaksjonButton field="bot" setValue={setValue} />
-                    </>
-                  )}
-                </Details.Content>
-                <Details.Summary >Bot klage</Details.Summary>
-                <Details.Content>
-                  <TestlabFormSelect
-                    options={reaksjonOptions}
-                    label="Er det klage på bot?"
-                    name="botKlageReaksjon"
-                    radio
-                  />
-                  {botKlageReaksjon === 'reaksjon' && (
-                    <>
-                      <KlageInputs klageType={'bot'} register={register} />
-                      <ClearReaksjonButton
-                        field="botKlage"
-                        setValue={setValue}
-                      />
-                    </>
-                  )}
-                </Details.Content>
-            </Details>
-          )}
-          {(botError || paaleggError) && (
-            <ErrorSummary data-size="md">
-              <ErrorSummary.Heading>Feil i skjema</ErrorSummary.Heading>
-              <ErrorSummary.List>
-                {botError && (
-                  <ErrorSummary.Item>
-                    <ErrorSummary.Link href="#">
-                    Bot må fylles ut før man kan legge inn klage
-                    </ErrorSummary.Link>
-                  </ErrorSummary.Item>
-                )}
-                {paaleggError && (
-                  <ErrorSummary.Item>
-                    <ErrorSummary.Link href="#">
-                    Pålegg må fylles ut før man kan legge inn klage
-                    </ErrorSummary.Link>
-                  </ErrorSummary.Item>
-                )}
-              </ErrorSummary.List>
-            </ErrorSummary>
-          )}
+                        <ClearReaksjonButton
+                          field="paalegg"
+                          setValue={setValue}
+                        />
+                      </>
+                    )}
+                  </Details.Content>
+                  <Details.Summary>Pålegg klage</Details.Summary>
+                  <Details.Content>
+                    <TestlabFormSelect
+                      options={reaksjonOptions}
+                      label="Er det klage på pålegg?"
+                      name="paaleggKlageReaksjon"
+                      radio
+                    />
+                    {paaleggKlageReaksjon === 'reaksjon' && (
+                      <>
+                        <KlageInputs
+                          klageType={'paalegg'}
+                          register={register}
+                        />
+                        <ClearReaksjonButton
+                          field="paaleggKlage"
+                          setValue={setValue}
+                        />
+                      </>
+                    )}
+                  </Details.Content>
+                  <Details.Summary>Bot</Details.Summary>
+                  <Details.Content>
+                    <TestlabFormSelect
+                      options={reaksjonOptions}
+                      label="Skal det gis bot (tvangsmulkt)?"
+                      name="botReaksjon"
+                      radio
+                    />
+                    {botReaksjon === 'reaksjon' && (
+                      <>
+                        <input type="hidden" {...register('bot.id' as const)} />
+
+                        <TestlabFormInput<StyringsdataLoeysing>
+                          label="Bot (tvangsmulkt) beløp"
+                          name="bot.beloepDag"
+                        />
+                        <TestlabFormInput<StyringsdataLoeysing>
+                          label="Antall dager før økning"
+                          name="bot.oekingEtterDager"
+                        />
+                        <div className={classes.oekingType}>
+                          <TestlabFormInput<StyringsdataLoeysing>
+                            label="Økning pr dag"
+                            name="bot.oekingSats"
+                          />
+                          <TestlabFormSelect<StyringsdataLoeysing>
+                            label={''}
+                            options={[
+                              { value: 'kroner', label: 'NOK' },
+                              { value: 'prosent', label: '%' },
+                            ]}
+                            name="bot.oekningType"
+                            radio
+                            radioInline
+                          />
+                        </div>
+                        <TestlabFormInput<StyringsdataLoeysing>
+                          label="Når ble vedtak om bot iverksatt?"
+                          name="bot.vedtakDato"
+                          type="date"
+                        />
+                        <TestlabFormInput<StyringsdataLoeysing>
+                          label="Startdato for bot"
+                          name="bot.startDato"
+                          type="date"
+                        />
+                        <TestlabFormInput<StyringsdataLoeysing>
+                          label="Sluttdato for bot"
+                          name="bot.sluttDato"
+                          type="date"
+                        />
+                        <TestlabFormTextArea<StyringsdataLoeysing>
+                          label="Kommentar"
+                          name="bot.kommentar"
+                        />
+                        <ClearReaksjonButton field="bot" setValue={setValue} />
+                      </>
+                    )}
+                  </Details.Content>
+                  <Details.Summary>Bot klage</Details.Summary>
+                  <Details.Content>
+                    <TestlabFormSelect
+                      options={reaksjonOptions}
+                      label="Er det klage på bot?"
+                      name="botKlageReaksjon"
+                      radio
+                    />
+                    {botKlageReaksjon === 'reaksjon' && (
+                      <>
+                        <KlageInputs klageType={'bot'} register={register} />
+                        <ClearReaksjonButton
+                          field="botKlage"
+                          setValue={setValue}
+                        />
+                      </>
+                    )}
+                  </Details.Content>
+                </Details>
+              )}
+              {(botError || paaleggError) && (
+                <ErrorSummary data-size="md">
+                  <ErrorSummary.Heading>Feil i skjema</ErrorSummary.Heading>
+                  <ErrorSummary.List>
+                    {botError && (
+                      <ErrorSummary.Item>
+                        <ErrorSummary.Link href="#">
+                          Bot må fylles ut før man kan legge inn klage
+                        </ErrorSummary.Link>
+                      </ErrorSummary.Item>
+                    )}
+                    {paaleggError && (
+                      <ErrorSummary.Item>
+                        <ErrorSummary.Link href="#">
+                          Pålegg må fylles ut før man kan legge inn klage
+                        </ErrorSummary.Link>
+                      </ErrorSummary.Item>
+                    )}
+                  </ErrorSummary.List>
+                </ErrorSummary>
+              )}
+            </Fieldset>
+          </Card>
           <div className={classes.buttons}>
             <TestlabLinkButton
               variant={ButtonVariant.Outline}

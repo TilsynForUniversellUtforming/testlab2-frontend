@@ -10,21 +10,30 @@ import {
 import StyringsdataFormKontroll from './kontroll/StyringsdataFormKontroll';
 import StyringsdataFormLoeysing from './loeysing/StyringsdataFormLoeysing';
 import {
+  getAllStyringsdata,
   styringsdataLoader,
   styringsdataLoaderKontroll,
 } from './StyringsdataRoutes.loader';
 import { StyringsdataKontroll, StyringsdataLoeysing } from './types';
+import StyringsdataList from './list/StyringsdataList';
+import sakerImg from '../assets/saker.svg';
 
 export const STYRINGSDATA_ROOT: AppRoute = {
+  navn: 'Styringsdata',
+  path: 'styringsdata',
+  imgSrc: sakerImg,
+};
+
+export const STYRINGSDATA_KONTROLL_ROOT: AppRoute = {
   navn: 'Styringsdata kontroll',
-  path: 'styringsdata/:kontrollId',
-  disabled: true,
+  path: ':kontrollId',
+  parentRoute: STYRINGSDATA_ROOT,
 };
 
 export const STYRINGSDATA_LOEYSING: AppRoute = {
   navn: 'Styringsdata løysing',
   path: ':loeysingId',
-  parentRoute: STYRINGSDATA_ROOT,
+  parentRoute: STYRINGSDATA_KONTROLL_ROOT,
 };
 
 export const StyringsdataRoutes: RouteObject = {
@@ -34,38 +43,50 @@ export const StyringsdataRoutes: RouteObject = {
   children: [
     {
       index: true,
-      element: <StyringsdataFormKontroll />,
-      action: async ({ request }) => {
-        const formData = (await request.json()) as StyringsdataKontroll;
-        switch (request.method) {
-          case 'POST': {
-            const styringsdata = await createStyringsdataKontroll(formData);
-            return redirect(`?styringsdataId=${styringsdata.id}`);
-          }
-          case 'PUT': {
-            return await updateStyringsdataKontroll(formData);
-          }
-        }
-      },
-      loader: styringsdataLoaderKontroll,
+      element: <StyringsdataList />,
+      loader: getAllStyringsdata,
     },
     {
-      path: STYRINGSDATA_LOEYSING.path,
-      element: <StyringsdataFormLoeysing />,
-      handle: { name: STYRINGSDATA_LOEYSING.navn },
-      action: async ({ request }) => {
-        const formData = (await request.json()) as StyringsdataLoeysing;
-        switch (request.method) {
-          case 'POST': {
-            const styringsdata = await createStyringsdataLoeysing(formData);
-            return redirect(`?styringsdataId=${styringsdata.id}`);
-          }
-          case 'PUT': {
-            return await updateStyringsdataLoeysing(formData);
-          }
-        }
-      },
-      loader: styringsdataLoader,
+      path: STYRINGSDATA_KONTROLL_ROOT.path,
+      handle: { name: STYRINGSDATA_KONTROLL_ROOT.navn },
+      element: <Outlet />,
+      children: [
+        {
+          index: true,
+          element: <StyringsdataFormKontroll />,
+          action: async ({ request }) => {
+            const formData = (await request.json()) as StyringsdataKontroll;
+            switch (request.method) {
+              case 'POST': {
+                const styringsdata = await createStyringsdataKontroll(formData);
+                return redirect(`?styringsdataId=${styringsdata.id}`);
+              }
+              case 'PUT': {
+                return await updateStyringsdataKontroll(formData);
+              }
+            }
+          },
+          loader: styringsdataLoaderKontroll,
+        },
+        {
+          path: STYRINGSDATA_LOEYSING.path,
+          element: <StyringsdataFormLoeysing />,
+          handle: { name: STYRINGSDATA_LOEYSING.navn },
+          action: async ({ request }) => {
+            const formData = (await request.json()) as StyringsdataLoeysing;
+            switch (request.method) {
+              case 'POST': {
+                const styringsdata = await createStyringsdataLoeysing(formData);
+                return redirect(`?styringsdataId=${styringsdata.id}`);
+              }
+              case 'PUT': {
+                return await updateStyringsdataLoeysing(formData);
+              }
+            }
+          },
+          loader: styringsdataLoader,
+        },
+      ],
     },
   ],
 };

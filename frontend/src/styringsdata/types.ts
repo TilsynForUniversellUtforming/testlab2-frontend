@@ -1,3 +1,5 @@
+import { Loeysing } from '@loeysingar/api/types';
+
 export type ResultatKlage =
   | 'stadfesta'
   | 'delvis-omgjort'
@@ -16,6 +18,15 @@ export type StyringsdataKontrollStatus =
   | 'avslutta'
   | 'ikkje-aktuell'
   | 'forsinka';
+
+export enum StyringsdataEnum {
+  'planlagt' = 'Planlagt',
+  'paagar' = 'Pågår',
+  'avslutta' = 'Avslutta',
+  'ikkje-aktuell' = 'Ikke aktuell',
+  'forsinka' = 'Forsinka',
+}
+
 
 export type Paalegg = {
   id?: number;
@@ -51,15 +62,25 @@ export type StyringsdataKontroll = {
   type: StyringsdataType;
   kontrollId: number;
   ansvarleg: string;
-  oppretta: string;
-  frist: string;
-  varselSendtDato: string;
-  status: StyringsdataKontrollStatus;
-  foerebelsRapportSendtDato: string;
-  svarFoerebelsRapportDato: string;
-  endeligRapportDato: string;
-  kontrollAvsluttaDato: string;
-  rapportPublisertDato: string;
+  oppretta?: string | null;
+  frist?: string | null;
+  varselSendtDato?: string | null;
+  status?: StyringsdataKontrollStatus | null;
+  foerebelsRapportSendtDato?: string | null;
+  svarFoerebelsRapportDato?: string | null;
+  endeligRapportDato?: string | null;
+  kontrollAvsluttaDato?: string | null;
+  rapportPublisertDato?: string | null;
+  reaksjon: ReaksjonsType;
+  paaleggReaksjon?: ReaksjonsType | null;
+  paaleggKlageReaksjon?: ReaksjonsType | null;
+  botReaksjon?: ReaksjonsType | null;
+  botKlageReaksjon?: ReaksjonsType | null;
+  paalegg?: Paalegg | null;
+  paaleggKlage?: Klage | null;
+  bot?: Bot | null;
+  botKlage?: Klage | null;
+  sistLagra?: string;
 };
 
 export type StyringsdataLoeysing = {
@@ -70,6 +91,13 @@ export type StyringsdataLoeysing = {
   ansvarleg: string;
   oppretta?: string | null;
   frist?: string | null;
+  varselSendtDato?: string | null;
+  status?: StyringsdataKontrollStatus | null;
+  foerebelsRapportSendtDato?: string | null;
+  svarFoerebelsRapportDato?: string | null;
+  endeligRapportDato?: string | null;
+  kontrollAvsluttaDato?: string | null;
+  rapportPublisertDato?: string | null;
   reaksjon: ReaksjonsType;
   paaleggReaksjon?: ReaksjonsType | null;
   paaleggKlageReaksjon?: ReaksjonsType | null;
@@ -86,19 +114,22 @@ export type StyringsdataListElement = {
   id: number;
   kontrollId: number;
   loeysingId: number;
+  loeysing?:Loeysing;
   ansvarleg: string;
   oppretta: string;
   frist: string;
+  status?: StyringsdataKontrollStatus | null;
   reaksjon: ReaksjonsType;
-  paaleggReaksjon: ReaksjonsType;
-  paaleggKlageReaksjon: ReaksjonsType;
-  botReaksjon: ReaksjonsType;
-  botKlageReaksjon: ReaksjonsType;
-  paaleggId?: number;
-  paaleggKlageId?: number;
-  botId?: number;
-  botKlageId?: number;
+  paaleggReaksjon?: ReaksjonsType | null;
+  paaleggKlageReaksjon?: ReaksjonsType | null;
+  botReaksjon?: ReaksjonsType | null;
+  botKlageReaksjon?: ReaksjonsType | null;
+  paalegg?: Paalegg | null;
+  paaleggKlage?: Klage | null;
+  bot?: Bot | null;
+  botKlage?: Klage | null;
   sistLagra?: string;
+  score?: number;
   isPaalegg: boolean;
   isBot: boolean;
 };

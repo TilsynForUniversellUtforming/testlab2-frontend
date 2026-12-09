@@ -215,6 +215,19 @@ export const styringsdataValidationSchema = z
     ansvarleg: z.string().min(1, 'Ansvarleg manglar'),
     oppretta: z.nullable(z.string()).optional().or(z.literal('')),
     frist: z.nullable(z.string()).optional().or(z.literal('')),
+    varselSendtDato: z.nullable(z.string()).optional().or(z.literal('')),
+    status: z.nullable(z.union([
+      z.literal('planlagt'),
+      z.literal('paagar'),
+      z.literal('avslutta'),
+      z.literal('ikkje-aktuell'),
+      z.literal('forsinka'),
+    ]).optional()),
+    foerebelsRapportSendtDato: z.nullable(z.string()).optional().or(z.literal('')),
+    svarFoerebelsRapportDato: z.nullable(z.string()).optional().or(z.literal('')),
+    endeligRapportDato: z.nullable(z.string()).optional().or(z.literal('')),
+    kontrollAvsluttaDato: z.nullable(z.string()).optional().or(z.literal('')),
+    rapportPublisertDato: z.nullable(z.string()).optional().or(z.literal('')),
     reaksjon: reaksjonsType,
     paaleggReaksjon: z.nullable(reaksjonsType.optional()),
     paaleggKlageReaksjon: z.nullable(reaksjonsType.optional()),
@@ -224,6 +237,7 @@ export const styringsdataValidationSchema = z
     paaleggKlage: z.nullable(klageSchema.optional()),
     bot: z.nullable(botSchema.optional()),
     botKlage: z.nullable(klageSchema.optional()),
+    sistLagra: z.string().optional(),
   })
   .passthrough()
   .superRefine((data, ctx) => {

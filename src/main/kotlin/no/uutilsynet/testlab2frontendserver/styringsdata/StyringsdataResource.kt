@@ -1,6 +1,7 @@
 package no.uutilsynet.testlab2frontendserver.styringsdata
 
 import jakarta.validation.Valid
+import no.uutilsynet.testlab2frontendserver.common.RestHelper.getList
 import no.uutilsynet.testlab2frontendserver.common.TestingApiProperties
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -40,7 +41,7 @@ class StyringsdataResource(
           }
           .getOrElse {
             logger.error("Hent styringsdata feila", it)
-            throw RuntimeException(it)
+            throw it
           }
 
   @GetMapping("{styringsdataType}/{styringsdataId}")
@@ -115,6 +116,14 @@ class StyringsdataResource(
           }
           .getOrElse {
             logger.error("Endring av styringsdata feila", it)
+            error(it)
+          }
+
+  @GetMapping("list")
+  fun getAllStyringsdata(): List<StyringsdataListElement> =
+      runCatching { restTemplate.getList<StyringsdataListElement>("$styringsdataUrl/list") }
+          .getOrElse {
+            logger.error("Hent styringsdata feila", it)
             error(it)
           }
 }
