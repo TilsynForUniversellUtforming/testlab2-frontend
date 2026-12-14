@@ -170,7 +170,8 @@ data class StyringsdataListElement(
     val botKlageId: Int? = null,
     val botKlage: Loeysing.Klage? = null,
     val score: Double? = null,
-) : Styringsdata() {
+    val brotSuksesskriterium: String? = null,
+    ) : Styringsdata() {
   val isPaalegg: Boolean
     get() = paaleggReaksjon == Reaksjonstype.reaksjon
 

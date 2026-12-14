@@ -132,6 +132,7 @@ export type StyringsdataListElement = {
   score?: number;
   isPaalegg: boolean;
   isBot: boolean;
+  brotSuksesskriterium?: string;
 };
 
 export type StyringsdataLoaderData = {

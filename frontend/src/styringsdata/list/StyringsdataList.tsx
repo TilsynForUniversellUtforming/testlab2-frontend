@@ -48,8 +48,8 @@ function columDefinitions(
       accessorKey: 'frist',
     },
     {
-      header: 'Score',
-      accessorKey: 'score',
+      header: 'Brot testa krav',
+      accessorKey: 'brotSuksesskriterium',
     },
     {
       id: 'reaksjon',
