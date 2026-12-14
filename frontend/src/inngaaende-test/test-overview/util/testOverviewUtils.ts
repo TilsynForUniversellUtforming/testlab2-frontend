@@ -41,10 +41,13 @@ export function groupSideutvalByLoeysing(
 }
 
 export function getStyringsdataStatus(
-  styringsdata: { isBot?: boolean; isPaalegg?: boolean } | undefined
+  styringsdata: StyringsdataListElement | undefined
 ): string | undefined {
-  if (styringsdata?.isBot) return 'bot';
-  if (styringsdata?.isPaalegg) return 'paalegg';
+  if (!styringsdata) return undefined;
+  const isBot = styringsdata.kontrollReaction.botReaksjon === 'reaksjon';
+  const isPaalegg = styringsdata.kontrollReaction.paaleggReaksjon === 'reaksjon';
+  if (isBot) return 'bot';
+  if (isPaalegg) return 'paalegg';
   return undefined;
 }
 

@@ -215,7 +215,6 @@ export const styringsdataValidationSchema = z
     ansvarleg: z.string().min(1, 'Ansvarleg manglar'),
     oppretta: z.nullable(z.string()).optional().or(z.literal('')),
     frist: z.nullable(z.string()).optional().or(z.literal('')),
-    varselSendtDato: z.nullable(z.string()).optional().or(z.literal('')),
     status: z.nullable(z.union([
       z.literal('planlagt'),
       z.literal('paagar'),
@@ -223,36 +222,43 @@ export const styringsdataValidationSchema = z
       z.literal('ikkje-aktuell'),
       z.literal('forsinka'),
     ]).optional()),
-    foerebelsRapportSendtDato: z.nullable(z.string()).optional().or(z.literal('')),
-    svarFoerebelsRapportDato: z.nullable(z.string()).optional().or(z.literal('')),
-    endeligRapportDato: z.nullable(z.string()).optional().or(z.literal('')),
-    kontrollAvsluttaDato: z.nullable(z.string()).optional().or(z.literal('')),
-    rapportPublisertDato: z.nullable(z.string()).optional().or(z.literal('')),
-    reaksjon: reaksjonsType,
-    paaleggReaksjon: z.nullable(reaksjonsType.optional()),
-    paaleggKlageReaksjon: z.nullable(reaksjonsType.optional()),
-    botReaksjon: z.nullable(reaksjonsType.optional()),
-    botKlageReaksjon: z.nullable(reaksjonsType.optional()),
-    paalegg: z.nullable(paaleggSchema.optional()),
-    paaleggKlage: z.nullable(klageSchema.optional()),
-    bot: z.nullable(botSchema.optional()),
-    botKlage: z.nullable(klageSchema.optional()),
     sistLagra: z.string().optional(),
+    eventDates: z.object({
+      varselSendtDato: z.nullable(z.string()).optional().or(z.literal('')),
+      foerebelsRapportSendtDato: z.nullable(z.string()).optional().or(z.literal('')),
+      svarFoerebelsRapportDato: z.nullable(z.string()).optional().or(z.literal('')),
+      endeligRapportDato: z.nullable(z.string()).optional().or(z.literal('')),
+      kontrollAvsluttaDato: z.nullable(z.string()).optional().or(z.literal('')),
+      rapportPublisertDato: z.nullable(z.string()).optional().or(z.literal('')),
+    }).optional(),
+    kontrollReaction: z.object({
+      reaksjon: reaksjonsType,
+      paaleggReaksjon: z.nullable(reaksjonsType.optional()),
+      paaleggKlageReaksjon: z.nullable(reaksjonsType.optional()),
+      botReaksjon: z.nullable(reaksjonsType.optional()),
+      botKlageReaksjon: z.nullable(reaksjonsType.optional()),
+      paalegg: z.nullable(paaleggSchema.optional()),
+      paaleggKlage: z.nullable(klageSchema.optional()),
+      bot: z.nullable(botSchema.optional()),
+      botKlage: z.nullable(klageSchema.optional()),
+    }).optional(),
   })
   .passthrough()
   .superRefine((data, ctx) => {
     const {
       oppretta,
       frist,
-      paalegg,
-      paaleggKlage,
-      bot,
-      botKlage,
-      paaleggReaksjon,
-      paaleggKlageReaksjon,
-      botReaksjon,
-      botKlageReaksjon,
+      kontrollReaction,
     } = data;
+
+    const paalegg = kontrollReaction?.paalegg;
+    const paaleggKlage = kontrollReaction?.paaleggKlage;
+    const bot = kontrollReaction?.bot;
+    const botKlage = kontrollReaction?.botKlage;
+    const paaleggReaksjon = kontrollReaction?.paaleggReaksjon;
+    const paaleggKlageReaksjon = kontrollReaction?.paaleggKlageReaksjon;
+    const botReaksjon = kontrollReaction?.botReaksjon;
+    const botKlageReaksjon = kontrollReaction?.botKlageReaksjon;
 
     const hasPaaleggReaksjon = paaleggReaksjon === 'reaksjon';
     const hasPaaleggKlageReaksjon = paaleggKlageReaksjon === 'reaksjon';
@@ -274,14 +280,14 @@ export const styringsdataValidationSchema = z
       ctx.addIssue({
         code: 'custom',
         message: 'Vedtaksdato manglar',
-        path: ['paalegg'],
+        path: ['kontrollReaction', 'paalegg'],
       });
     }
     if (!isValidObject(bot, false) && isValidObject(botKlage, false)) {
       ctx.addIssue({
         code: 'custom',
         message: 'Vedtaksdato manglar',
-        path: ['bot'],
+        path: ['kontrollReaction', 'bot'],
       });
     }
 
@@ -293,14 +299,14 @@ export const styringsdataValidationSchema = z
         code: 'custom',
         message:
           'Pålegg om retting manglar, kan ikkje legge inn andre reaksjonar',
-        path: ['paaleggReaksjon'],
+        path: ['kontrollReaction', 'paaleggReaksjon'],
       });
 
       if (hasPaaleggKlageReaksjon) {
         ctx.addIssue({
           code: 'custom',
           message: 'Pålegg om retting manglar',
-          path: ['paaleggKlageReaksjon'],
+          path: ['kontrollReaction', 'paaleggKlageReaksjon'],
         });
       }
 
@@ -308,7 +314,7 @@ export const styringsdataValidationSchema = z
         ctx.addIssue({
           code: 'custom',
           message: 'Pålegg om retting manglar',
-          path: ['botReaksjon'],
+          path: ['kontrollReaction', 'botReaksjon'],
         });
       }
 
@@ -316,7 +322,7 @@ export const styringsdataValidationSchema = z
         ctx.addIssue({
           code: 'custom',
           message: 'Pålegg om retting manglar',
-          path: ['botKlageReaksjon'],
+          path: ['kontrollReaction', 'botKlageReaksjon'],
         });
       }
     }
@@ -325,7 +331,7 @@ export const styringsdataValidationSchema = z
       ctx.addIssue({
         code: 'custom',
         message: 'Det må liggja føre bot før klage',
-        path: ['botReaksjon'],
+        path: ['kontrollReaction', 'botReaksjon'],
       });
     }
-  });
+  }) as any;

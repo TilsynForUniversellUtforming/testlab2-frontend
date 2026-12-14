@@ -54,7 +54,7 @@ function columDefinitions(
     {
       id: 'reaksjon',
       header: 'Reaksjon',
-      cell: (info) => mapReaksjonType(info.row.original.reaksjon),
+      cell: (info) => mapReaksjonType(info.row.original.kontrollReaction.reaksjon),
     },
     {
       id: 'reaksjonType',
@@ -64,7 +64,7 @@ function columDefinitions(
     {
       id: 'boetesats',
       header: 'Bøtesats',
-      cell: (info) => info.row.original.bot?.beloepDag,
+      cell: (info) => info.row.original.kontrollReaction.bot?.beloepDag,
     },
     {
       header: 'Jurist',
@@ -91,14 +91,14 @@ function mapStatus(status: StyringsdataKontrollStatus): StyringsdataEnum {
 
 
 function getReaksjon(styringsdataElement: StyringsdataListElement): string | undefined {
-  if (styringsdataElement.reaksjon !== 'ingen-reaksjon') {
-    if(styringsdataElement.botKlage!==undefined) {
+  if (styringsdataElement.kontrollReaction.reaksjon !== 'ingen-reaksjon') {
+    if(styringsdataElement.kontrollReaction.botKlage!==undefined) {
       return 'Klage på bot';
-    } else if (styringsdataElement.bot !== undefined) {
+    } else if (styringsdataElement.kontrollReaction.bot !== undefined) {
       return 'Bot';
-    } else if (styringsdataElement.paaleggKlage!==undefined) {
+    } else if (styringsdataElement.kontrollReaction.paaleggKlage!==undefined) {
       return 'Klage på pålegg';
-    } else if (styringsdataElement.paalegg!==undefined) {
+    } else if (styringsdataElement.kontrollReaction.paalegg!==undefined) {
       return 'Pålegg';
     }
   }

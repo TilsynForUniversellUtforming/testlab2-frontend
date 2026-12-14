@@ -27,7 +27,6 @@ export enum StyringsdataEnum {
   'forsinka' = 'Forsinka',
 }
 
-
 export type Paalegg = {
   id?: number;
   vedtakDato?: string | null;
@@ -55,6 +54,31 @@ type Bot = {
   kommentar?: string | null;
 };
 
+export type EventDates = {
+  varselSendtDato?: string | null;
+  foerebelsRapportSendtDato?: string | null;
+  svarFoerebelsRapportDato?: string | null;
+  endeligRapportDato?: string | null;
+  kontrollAvsluttaDato?: string | null;
+  rapportPublisertDato?: string | null;
+};
+
+export type KontrollReaction = {
+  reaksjon: ReaksjonsType;
+  paaleggReaksjon?: ReaksjonsType | null;
+  paaleggKlageReaksjon?: ReaksjonsType | null;
+  botReaksjon?: ReaksjonsType | null;
+  botKlageReaksjon?: ReaksjonsType | null;
+  paaleggId?: number | null;
+  paalegg?: Paalegg | null;
+  paaleggKlageId?: number | null;
+  paaleggKlage?: Klage | null;
+  botId?: number | null;
+  bot?: Bot | null;
+  botKlageId?: number | null;
+  botKlage?: Klage | null;
+};
+
 export type StyringsdataType = 'kontroll' | 'loeysing';
 
 export type StyringsdataKontroll = {
@@ -64,22 +88,10 @@ export type StyringsdataKontroll = {
   ansvarleg: string;
   oppretta?: string | null;
   frist?: string | null;
-  varselSendtDato?: string | null;
+  eventDates?: EventDates;
   status?: StyringsdataKontrollStatus | null;
-  foerebelsRapportSendtDato?: string | null;
-  svarFoerebelsRapportDato?: string | null;
-  endeligRapportDato?: string | null;
-  kontrollAvsluttaDato?: string | null;
-  rapportPublisertDato?: string | null;
-  reaksjon: ReaksjonsType;
-  paaleggReaksjon?: ReaksjonsType | null;
-  paaleggKlageReaksjon?: ReaksjonsType | null;
-  botReaksjon?: ReaksjonsType | null;
-  botKlageReaksjon?: ReaksjonsType | null;
-  paalegg?: Paalegg | null;
-  paaleggKlage?: Klage | null;
-  bot?: Bot | null;
-  botKlage?: Klage | null;
+  loeysingId?: number | null;
+  kontrollReaction?: KontrollReaction | null;
   sistLagra?: string;
 };
 
@@ -91,22 +103,9 @@ export type StyringsdataLoeysing = {
   ansvarleg: string;
   oppretta?: string | null;
   frist?: string | null;
-  varselSendtDato?: string | null;
+  eventDates?: EventDates;
   status?: StyringsdataKontrollStatus | null;
-  foerebelsRapportSendtDato?: string | null;
-  svarFoerebelsRapportDato?: string | null;
-  endeligRapportDato?: string | null;
-  kontrollAvsluttaDato?: string | null;
-  rapportPublisertDato?: string | null;
-  reaksjon: ReaksjonsType;
-  paaleggReaksjon?: ReaksjonsType | null;
-  paaleggKlageReaksjon?: ReaksjonsType | null;
-  botReaksjon?: ReaksjonsType | null;
-  botKlageReaksjon?: ReaksjonsType | null;
-  paalegg?: Paalegg | null;
-  paaleggKlage?: Klage | null;
-  bot?: Bot | null;
-  botKlage?: Klage | null;
+  kontrollReaction: KontrollReaction;
   sistLagra?: string;
 };
 
@@ -114,24 +113,15 @@ export type StyringsdataListElement = {
   id: number;
   kontrollId: number;
   loeysingId: number;
-  loeysing?:Loeysing;
+  loeysing?: Loeysing;
   ansvarleg: string;
   oppretta: string;
   frist: string;
   status?: StyringsdataKontrollStatus | null;
-  reaksjon: ReaksjonsType;
-  paaleggReaksjon?: ReaksjonsType | null;
-  paaleggKlageReaksjon?: ReaksjonsType | null;
-  botReaksjon?: ReaksjonsType | null;
-  botKlageReaksjon?: ReaksjonsType | null;
-  paalegg?: Paalegg | null;
-  paaleggKlage?: Klage | null;
-  bot?: Bot | null;
-  botKlage?: Klage | null;
+  eventDates?: EventDates;
+  kontrollReaction: KontrollReaction;
   sistLagra?: string;
   score?: number;
-  isPaalegg: boolean;
-  isBot: boolean;
   brotSuksesskriterium?: string;
 };
 
@@ -153,3 +143,11 @@ export type StyringsdataResult = {
   styringsdataKontrollId?: number;
   styringsdataLoeysing: StyringsdataListElement[];
 };
+
+// Helper functions to check reaction types
+export const isPaalegg = (element: StyringsdataListElement): boolean =>
+  element.kontrollReaction.paaleggReaksjon === 'reaksjon';
+
+export const isBot = (element: StyringsdataListElement): boolean =>
+  element.kontrollReaction.botReaksjon === 'reaksjon';
+

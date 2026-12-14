@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
+import no.uutilsynet.testlab2frontendserver.maalinger.dto.Loeysing
 import java.time.Instant
 import java.time.LocalDate
 import no.uutilsynet.testlab2frontendserver.styringsdata.Styringsdata.Kontroll.StyringsdataKontrollStatus
@@ -146,35 +147,18 @@ data class StyringsdataListElement(
     override val frist: LocalDate,
     override val sistLagra: Instant,
     // Kontroll-specific date fields
-    val varselSendtDato: LocalDate? = null,
-    val status: Kontroll.StyringsdataKontrollStatus? = null,
-    val foerebelsRapportSendtDato: LocalDate? = null,
-    val svarFoerebelsRapportDato: LocalDate? = null,
-    val endeligRapportDato: LocalDate? = null,
-    val kontrollAvsluttaDato: LocalDate? = null,
-    val rapportPublisertDato: LocalDate? = null,
+    val status: no.uutilsynet.testlab2.constants.StyringsdataKontrollStatus? = null,
+    val eventDates: EventDates,
     // Loeysing-specific fields
-    val loeysingId: Int? = null,
+    val loeysingId: Int,
     val loeysing: no.uutilsynet.testlab2frontendserver.maalinger.dto.Loeysing? = null,
-    val reaksjon: Reaksjonstype? = null,
-    val paaleggReaksjon: Reaksjonstype? = null,
-    val paaleggKlageReaksjon: Reaksjonstype? = null,
-    val botReaksjon: Reaksjonstype? = null,
-    val botKlageReaksjon: Reaksjonstype? = null,
-    val paaleggId: Int? = null,
-    val paalegg: Loeysing.Paalegg? = null,
-    val paaleggKlageId: Int? = null,
-    val paaleggKlage: Loeysing.Klage? = null,
-    val botId: Int? = null,
-    val bot: Loeysing.Bot? = null,
-    val botKlageId: Int? = null,
-    val botKlage: Loeysing.Klage? = null,
+    val kontrollReaction: KontrollReaction,
     val score: Double? = null,
     val brotSuksesskriterium: String? = null,
-    ) : Styringsdata() {
-  val isPaalegg: Boolean
-    get() = paaleggReaksjon == Reaksjonstype.reaksjon
+) : Styringsdata() {
+    val isPaalegg: Boolean
+        get() = kontrollReaction.paaleggReaksjon == no.uutilsynet.testlab2.constants.Reaksjonstype.reaksjon
 
-  val isBot: Boolean
-    get() = botReaksjon == Reaksjonstype.reaksjon
+    val isBot: Boolean
+        get() = kontrollReaction.botReaksjon == no.uutilsynet.testlab2.constants.Reaksjonstype.reaksjon
 }
